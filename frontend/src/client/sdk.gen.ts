@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CheckPublicAnswerData, CheckPublicAnswerErrors, CheckPublicAnswerResponses, CompleteAttemptData, CompleteAttemptErrors, CompleteAttemptResponses, CreateAttemptData, CreateAttemptErrors, CreateAttemptResponses, CreateContactMessageData, CreateContactMessageErrors, CreateContactMessageResponses, CreateIalaLightData, CreateIalaLightErrors, CreateIalaLightResponses, CreateOptionData, CreateOptionErrors, CreateOptionResponses, CreateQuestionData, CreateQuestionErrors, CreateQuestionResponses, CreateQuizData, CreateQuizErrors, CreateQuizResponses, CreateResponseData, CreateResponseErrors, CreateResponseResponses, CreateUserData, CreateUserErrors, CreateUserResponses, DeleteAttemptData, DeleteAttemptErrors, DeleteAttemptResponses, DeleteAvatarData, DeleteAvatarErrors, DeleteAvatarResponses, DeleteContactMessageData, DeleteContactMessageErrors, DeleteContactMessageResponses, DeleteIalaLightData, DeleteIalaLightErrors, DeleteIalaLightResponses, DeleteOptionData, DeleteOptionErrors, DeleteOptionResponses, DeleteQuestionData, DeleteQuestionErrors, DeleteQuestionResponses, DeleteQuizData, DeleteQuizErrors, DeleteQuizResponses, DeleteResponseData, DeleteResponseErrors, DeleteResponseResponses, DeleteUserData, DeleteUserErrors, DeleteUserResponses, GetAttemptData, GetAttemptErrors, GetAttemptHistoryData, GetAttemptHistoryErrors, GetAttemptHistoryResponses, GetAttemptResponses, GetAvatarData, GetAvatarErrors, GetAvatarResponses, GetContactMessageData, GetContactMessageErrors, GetContactMessageResponses, GetIalaLightData, GetIalaLightErrors, GetIalaLightResponses, GetOptionData, GetOptionErrors, GetOptionResponses, GetPublicQuizData, GetPublicQuizErrors, GetPublicQuizResponses, GetQuestionData, GetQuestionErrors, GetQuestionResponses, GetQuizData, GetQuizErrors, GetQuizResponses, GetResponseData, GetResponseErrors, GetResponseResponses, GetUserData, GetUserErrors, GetUserResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, ListAttemptsData, ListAttemptsResponses, ListContactMessagesData, ListContactMessagesErrors, ListContactMessagesResponses, ListIalaLightsData, ListIalaLightsErrors, ListIalaLightsResponses, ListOptionsData, ListOptionsErrors, ListOptionsResponses, ListPublicQuizzesData, ListPublicQuizzesResponses, ListQuestionsData, ListQuestionsErrors, ListQuestionsResponses, ListQuizResultsByTopicData, ListQuizResultsByTopicErrors, ListQuizResultsByTopicResponses, ListQuizzesData, ListQuizzesResponses, ListResponsesData, ListResponsesErrors, ListResponsesResponses, ListUsersData, ListUsersResponses, LoginData, LoginErrors, LoginResponses, UpdateIalaLightData, UpdateIalaLightErrors, UpdateIalaLightResponses, UpdateOptionData, UpdateOptionErrors, UpdateOptionResponses, UpdateQuestionData, UpdateQuestionErrors, UpdateQuestionResponses, UpdateQuizData, UpdateQuizErrors, UpdateQuizResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UploadAvatarData, UploadAvatarErrors, UploadAvatarResponses } from './types.gen';
+import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CheckPublicAnswerData, CheckPublicAnswerErrors, CheckPublicAnswerResponses, CompleteAttemptData, CompleteAttemptErrors, CompleteAttemptResponses, CreateAttemptData, CreateAttemptErrors, CreateAttemptResponses, CreateClassroomData, CreateClassroomErrors, CreateClassroomResponses, CreateContactMessageData, CreateContactMessageErrors, CreateContactMessageResponses, CreateIalaLightData, CreateIalaLightErrors, CreateIalaLightResponses, CreateOptionData, CreateOptionErrors, CreateOptionResponses, CreateQuestionData, CreateQuestionErrors, CreateQuestionResponses, CreateQuizData, CreateQuizErrors, CreateQuizResponses, CreateResponseData, CreateResponseErrors, CreateResponseResponses, CreateUserData, CreateUserErrors, CreateUserResponses, DeleteAttemptData, DeleteAttemptErrors, DeleteAttemptResponses, DeleteAvatarData, DeleteAvatarErrors, DeleteAvatarResponses, DeleteClassroomData, DeleteClassroomErrors, DeleteClassroomResponses, DeleteContactMessageData, DeleteContactMessageErrors, DeleteContactMessageResponses, DeleteIalaLightData, DeleteIalaLightErrors, DeleteIalaLightResponses, DeleteOptionData, DeleteOptionErrors, DeleteOptionResponses, DeleteQuestionData, DeleteQuestionErrors, DeleteQuestionResponses, DeleteQuizData, DeleteQuizErrors, DeleteQuizResponses, DeleteResponseData, DeleteResponseErrors, DeleteResponseResponses, DeleteUserData, DeleteUserErrors, DeleteUserResponses, GetAttemptData, GetAttemptErrors, GetAttemptHistoryData, GetAttemptHistoryErrors, GetAttemptHistoryResponses, GetAttemptResponses, GetAvatarData, GetAvatarErrors, GetAvatarResponses, GetClassroomAnalyticsData, GetClassroomAnalyticsErrors, GetClassroomAnalyticsResponses, GetClassroomData, GetClassroomErrors, GetClassroomResponses, GetContactMessageData, GetContactMessageErrors, GetContactMessageResponses, GetIalaLightData, GetIalaLightErrors, GetIalaLightResponses, GetOptionData, GetOptionErrors, GetOptionResponses, GetPublicQuizData, GetPublicQuizErrors, GetPublicQuizResponses, GetQuestionData, GetQuestionErrors, GetQuestionResponses, GetQuizData, GetQuizErrors, GetQuizResponses, GetResponseData, GetResponseErrors, GetResponseResponses, GetUserData, GetUserErrors, GetUserResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, JoinClassroomData, JoinClassroomErrors, JoinClassroomResponses, LeaveClassroomData, LeaveClassroomErrors, LeaveClassroomResponses, ListAttemptsData, ListAttemptsResponses, ListClassroomsData, ListClassroomsResponses, ListContactMessagesData, ListContactMessagesErrors, ListContactMessagesResponses, ListIalaLightsData, ListIalaLightsErrors, ListIalaLightsResponses, ListJoinedClassroomsData, ListJoinedClassroomsResponses, ListOptionsData, ListOptionsErrors, ListOptionsResponses, ListPublicQuizzesData, ListPublicQuizzesResponses, ListQuestionsData, ListQuestionsErrors, ListQuestionsResponses, ListQuizResultsByTopicData, ListQuizResultsByTopicErrors, ListQuizResultsByTopicResponses, ListQuizzesData, ListQuizzesResponses, ListResponsesData, ListResponsesErrors, ListResponsesResponses, ListUsersData, ListUsersResponses, LoginData, LoginErrors, LoginResponses, RegenerateJoinCodeData, RegenerateJoinCodeErrors, RegenerateJoinCodeResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, UpdateClassroomData, UpdateClassroomErrors, UpdateClassroomResponses, UpdateIalaLightData, UpdateIalaLightErrors, UpdateIalaLightResponses, UpdateOptionData, UpdateOptionErrors, UpdateOptionResponses, UpdateQuestionData, UpdateQuestionErrors, UpdateQuestionResponses, UpdateQuizData, UpdateQuizErrors, UpdateQuizResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UploadAvatarData, UploadAvatarErrors, UploadAvatarResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -434,6 +434,134 @@ export const getResponse = <ThrowOnError extends boolean = false>(options: Optio
 export const listQuizResultsByTopic = <ThrowOnError extends boolean = false>(options?: Options<ListQuizResultsByTopicData, ThrowOnError>): RequestResult<ListQuizResultsByTopicResponses, ListQuizResultsByTopicErrors, ThrowOnError> => (options?.client ?? client).get<ListQuizResultsByTopicResponses, ListQuizResultsByTopicErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/quiz-results/by-topic',
+    ...options
+});
+
+/**
+ * Join Classroom
+ */
+export const joinClassroom = <ThrowOnError extends boolean = false>(options: Options<JoinClassroomData, ThrowOnError>): RequestResult<JoinClassroomResponses, JoinClassroomErrors, ThrowOnError> => (options.client ?? client).post<JoinClassroomResponses, JoinClassroomErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/classrooms/join',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Joined Classrooms
+ *
+ * The classrooms the caller has joined as a student, newest first.
+ */
+export const listJoinedClassrooms = <ThrowOnError extends boolean = false>(options?: Options<ListJoinedClassroomsData, ThrowOnError>): RequestResult<ListJoinedClassroomsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListJoinedClassroomsResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/classrooms/joined',
+    ...options
+});
+
+/**
+ * Leave Classroom
+ *
+ * Leaves a classroom. The student's quiz attempts are kept.
+ */
+export const leaveClassroom = <ThrowOnError extends boolean = false>(options: Options<LeaveClassroomData, ThrowOnError>): RequestResult<LeaveClassroomResponses, LeaveClassroomErrors, ThrowOnError> => (options.client ?? client).delete<LeaveClassroomResponses, LeaveClassroomErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/classrooms/joined/{classroom_id}',
+    ...options
+});
+
+/**
+ * List Classrooms
+ *
+ * A teacher's own classrooms, or every classroom for an admin. Oldest first.
+ */
+export const listClassrooms = <ThrowOnError extends boolean = false>(options?: Options<ListClassroomsData, ThrowOnError>): RequestResult<ListClassroomsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListClassroomsResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/classrooms',
+    ...options
+});
+
+/**
+ * Create Classroom
+ */
+export const createClassroom = <ThrowOnError extends boolean = false>(options: Options<CreateClassroomData, ThrowOnError>): RequestResult<CreateClassroomResponses, CreateClassroomErrors, ThrowOnError> => (options.client ?? client).post<CreateClassroomResponses, CreateClassroomErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/classrooms',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Classroom
+ *
+ * Deletes the classroom and its memberships. Quiz attempts are kept.
+ */
+export const deleteClassroom = <ThrowOnError extends boolean = false>(options: Options<DeleteClassroomData, ThrowOnError>): RequestResult<DeleteClassroomResponses, DeleteClassroomErrors, ThrowOnError> => (options.client ?? client).delete<DeleteClassroomResponses, DeleteClassroomErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/classrooms/{classroom_id}',
+    ...options
+});
+
+/**
+ * Get Classroom
+ */
+export const getClassroom = <ThrowOnError extends boolean = false>(options: Options<GetClassroomData, ThrowOnError>): RequestResult<GetClassroomResponses, GetClassroomErrors, ThrowOnError> => (options.client ?? client).get<GetClassroomResponses, GetClassroomErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/classrooms/{classroom_id}',
+    ...options
+});
+
+/**
+ * Update Classroom
+ */
+export const updateClassroom = <ThrowOnError extends boolean = false>(options: Options<UpdateClassroomData, ThrowOnError>): RequestResult<UpdateClassroomResponses, UpdateClassroomErrors, ThrowOnError> => (options.client ?? client).put<UpdateClassroomResponses, UpdateClassroomErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/classrooms/{classroom_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Regenerate Join Code
+ *
+ * Replaces the join code, e.g. when it has leaked. Members stay.
+ */
+export const regenerateJoinCode = <ThrowOnError extends boolean = false>(options: Options<RegenerateJoinCodeData, ThrowOnError>): RequestResult<RegenerateJoinCodeResponses, RegenerateJoinCodeErrors, ThrowOnError> => (options.client ?? client).post<RegenerateJoinCodeResponses, RegenerateJoinCodeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/classrooms/{classroom_id}/join-code',
+    ...options
+});
+
+/**
+ * Remove Member
+ *
+ * Removes a student from the classroom. Their quiz attempts are kept.
+ */
+export const removeMember = <ThrowOnError extends boolean = false>(options: Options<RemoveMemberData, ThrowOnError>): RequestResult<RemoveMemberResponses, RemoveMemberErrors, ThrowOnError> => (options.client ?? client).delete<RemoveMemberResponses, RemoveMemberErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/classrooms/{classroom_id}/members/{user_id}',
+    ...options
+});
+
+/**
+ * Get Classroom Analytics
+ *
+ * Per-student, per-quiz and whole-class statistics.
+ *
+ * Only completed attempts that a student started after joining count, so the
+ * teacher sees this class's progress and not the student's earlier history.
+ */
+export const getClassroomAnalytics = <ThrowOnError extends boolean = false>(options: Options<GetClassroomAnalyticsData, ThrowOnError>): RequestResult<GetClassroomAnalyticsResponses, GetClassroomAnalyticsErrors, ThrowOnError> => (options.client ?? client).get<GetClassroomAnalyticsResponses, GetClassroomAnalyticsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/classrooms/{classroom_id}/analytics',
     ...options
 });
 

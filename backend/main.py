@@ -19,6 +19,7 @@ from routers import (
     contact,
     public_quizzes,
     quiz_results,
+    classrooms,
 )
 from security import get_current_user
 
@@ -47,6 +48,7 @@ app.include_router(quiz_question_options.router, dependencies=protected)
 app.include_router(quiz_attempts.router, dependencies=protected)
 app.include_router(quiz_responses.router, dependencies=protected)
 app.include_router(quiz_results.router, dependencies=protected)
+app.include_router(classrooms.router, dependencies=protected)
 app.include_router(iala_lights_router.router, prefix="/iala-lights", dependencies=protected)
 app.include_router(contact.router)
 

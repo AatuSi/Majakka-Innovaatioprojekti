@@ -7,6 +7,7 @@ import {
   faRightFromBracket,
   faSquarePollVertical,
   faEnvelope,
+  faChalkboardUser,
 } from '@fortawesome/free-solid-svg-icons'
 import { getAccessToken } from '#/api/config'
 import { openAuthModal } from '#/components/authModalStore'
@@ -21,6 +22,9 @@ const navLinks = [
   { label: 'Tilastot', icon: faSquarePollVertical, to: '/profile/stats' },
   { label: 'Asetukset', icon: faGear, to: '/profile/settings' },
 ] as const
+
+// Only teachers have classrooms, so only they get the tab.
+const teacherLink = { label: 'Luokka', icon: faChalkboardUser, to: '/profile/classroom' } as const
 
 // Same animated underline as the main navigation in the site header.
 const tabBase =
@@ -129,7 +133,7 @@ export default function ProfileLayout() {
 
           <nav aria-label="Profiilin valikko" className="mt-10 -mb-px overflow-x-auto">
             <ul className="flex items-center gap-8">
-              {navLinks.map((item) => {
+              {(authUser.role === 'teacher' ? [...navLinks, teacherLink] : navLinks).map((item) => {
                 const isActive =
                   item.to === '/profile'
                     ? location.pathname === '/profile' || location.pathname === '/profile/'

@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     func,
@@ -22,6 +23,7 @@ from database import Base
 
 class UserRole(str, enum.Enum):
     ADMIN = "admin"
+    TEACHER = "teacher"
     USER = "user"
 
 
@@ -46,8 +48,19 @@ class User(Base):
     last_name = Column(String(100), nullable=True)
     email = Column(String(320), nullable=True)
     avatar_icon = Column(String(50), nullable=True)
+    # When the uploaded picture last changed; null when there is none.
+    avatar_updated_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     attempts = relationship("QuizAttempt", back_populates="user", cascade="all, delete-orphan")
+    avatar = relationship("UserAvatar", uselist=False, cascade="all, delete-orphan")
+
+
+# Kept apart from users so that loading a user never loads the picture too.
+class UserAvatar(Base):
+    __tablename__ = "user_avatars"
+
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    image = Column(LargeBinary, nullable=False)
 
 
 class Quiz(Base):
@@ -177,3 +190,36 @@ class ContactMessage(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+
+# A teacher's class. It exists only for analytics: the teacher follows how the
+# students who joined with the code do in the quizzes.
+class Classroom(Base):
+    __tablename__ = "classrooms"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String(255), nullable=False)
+    teacher_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    # Stored in upper case; joining compares case-insensitively by normalizing.
+    join_code = Column(String(6), nullable=False, unique=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    teacher = relationship("User")
+    members = relationship(
+        "ClassroomMember",
+        back_populates="classroom",
+        cascade="all, delete-orphan",
+        order_by="ClassroomMember.joined_at",
+    )
+
+
+class ClassroomMember(Base):
+    __tablename__ = "classroom_members"
+
+    classroom_id = Column(UUID(as_uuid=True), ForeignKey("classrooms.id", ondelete="CASCADE"), primary_key=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True)
+    # Only attempts made after this count in the classroom's analytics.
+    joined_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    classroom = relationship("Classroom", back_populates="members")
+    user = relationship("User")

@@ -7,6 +7,9 @@ DROP TABLE IF EXISTS quiz_question_options CASCADE;
 DROP TABLE IF EXISTS quiz_questions CASCADE;
 DROP TABLE IF EXISTS quizzes CASCADE;
 DROP TABLE IF EXISTS iala_lights CASCADE;
+DROP TABLE IF EXISTS classroom_members CASCADE;
+DROP TABLE IF EXISTS classrooms CASCADE;
+DROP TABLE IF EXISTS user_avatars CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS result CASCADE;
 DROP TABLE IF EXISTS account CASCADE;
@@ -14,7 +17,7 @@ DROP TABLE IF EXISTS contact_messages CASCADE;
 
 DROP TYPE IF EXISTS user_role CASCADE;
 
-CREATE TYPE user_role AS ENUM ('admin', 'user');
+CREATE TYPE user_role AS ENUM ('admin', 'teacher', 'user');
 
 CREATE TABLE users (
     id            UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -25,7 +28,18 @@ CREATE TABLE users (
     last_name     VARCHAR(100),
     email         VARCHAR(320),
     avatar_icon   VARCHAR(50),
+    avatar_updated_at TIMESTAMPTZ,
     created_at    TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+-- Uploaded profile pictures, re-encoded to a 256x256 WebP.
+CREATE TABLE user_avatars (
+    user_id UUID  PRIMARY KEY,
+    image   BYTEA NOT NULL,
+
+    CONSTRAINT user_avatars_user_id_fkey
+        FOREIGN KEY (user_id) REFERENCES users (id)
+        ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 CREATE UNIQUE INDEX users_username_lower_key ON users (lower(username));
@@ -146,3 +160,35 @@ CREATE UNIQUE INDEX quiz_responses_attempt_id_question_id_key
 CREATE UNIQUE INDEX iala_lights_name_lower_key ON iala_lights (lower(name));
 CREATE INDEX idx_iala_lights_category ON iala_lights (category);
 CREATE INDEX idx_iala_lights_config ON iala_lights USING gin (config);
+
+-- A teacher's class, only for analytics. Students join with join_code.
+CREATE TABLE classrooms (
+    id         UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    name       VARCHAR(255) NOT NULL,
+    teacher_id UUID         NOT NULL,
+    join_code  VARCHAR(6)   NOT NULL,
+    created_at TIMESTAMPTZ  NOT NULL DEFAULT now(),
+
+    CONSTRAINT classrooms_join_code_key UNIQUE (join_code),
+    CONSTRAINT classrooms_teacher_id_fkey
+        FOREIGN KEY (teacher_id) REFERENCES users (id)
+        ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+-- Only attempts made after joined_at count in the classroom's analytics.
+CREATE TABLE classroom_members (
+    classroom_id UUID        NOT NULL,
+    user_id      UUID        NOT NULL,
+    joined_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+
+    PRIMARY KEY (classroom_id, user_id),
+    CONSTRAINT classroom_members_classroom_id_fkey
+        FOREIGN KEY (classroom_id) REFERENCES classrooms (id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT classroom_members_user_id_fkey
+        FOREIGN KEY (user_id) REFERENCES users (id)
+        ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+CREATE INDEX idx_classrooms_teacher_id ON classrooms (teacher_id);
+CREATE INDEX idx_classroom_members_user_id ON classroom_members (user_id);

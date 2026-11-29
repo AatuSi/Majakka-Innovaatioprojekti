@@ -11,11 +11,13 @@ import {
   faTrash,
 } from '@fortawesome/free-solid-svg-icons'
 import Toast from '../../components/Toast'
+import { roleLabels } from '../../components/roles'
 import { getDisplayName, updateAuthUser, useAuthUser } from '../../components/authUserStore'
 import { getApiErrorMessage } from '../../api/errors'
 import { deleteAvatar, updateUser, uploadAvatar } from '../../client'
 import { summarizeAttempts, useAttemptHistory } from './attemptHistory'
 import ContinueCard from './ContinueCard'
+import { JoinClassroomCard } from '../classroom'
 import { useModalFocus } from './useModalFocus'
 import { AVATAR_ACCEPT, AVATAR_MAX_BYTES, avatarIcons, getAvatarImageUrl, useAvatar } from './avatarStore'
 import type { AvatarIconName } from './avatarStore'
@@ -195,7 +197,7 @@ export default function ProfileAccountPage() {
 
         <h2 className="mt-5 text-xl font-light text-white">{getDisplayName(authUser)}</h2>
         <span className="mt-2 rounded-full border border-[#1D90F4]/30 bg-[#1D90F4]/10 px-3 py-0.5 text-[11px] uppercase tracking-widest text-[#38bdf8]">
-          {authUser?.role === 'admin' ? 'Ylläpitäjä' : 'Opiskelija'}
+          {roleLabels[authUser?.role ?? 'user']}
         </span>
         <p className="mt-3 text-sm font-light text-[#9fb0c7]">
           Liittynyt {joinedAt}
@@ -218,6 +220,9 @@ export default function ProfileAccountPage() {
 
       <div className="flex flex-col gap-6">
         <ContinueCard rows={rows} loading={historyLoading} />
+
+        {/* Teachers run classrooms instead of joining them. */}
+        {authUser?.role === 'user' && <JoinClassroomCard />}
 
         {/* stats */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

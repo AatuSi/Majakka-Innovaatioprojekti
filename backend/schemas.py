@@ -3,7 +3,7 @@ from enum import Enum
 from typing import Annotated, Any, Dict, List, Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 # Column bounds, so oversized input fails validation instead of the insert.
 Name = Annotated[str, Field(max_length=255)]
@@ -21,6 +21,7 @@ TimeSpentMs = Annotated[int, Field(ge=0, le=2**31 - 1)]
 
 class UserRole(str, Enum):
     ADMIN = "admin"
+    TEACHER = "teacher"
     USER = "user"
 
 
@@ -71,6 +72,7 @@ class UserResponse(UserSummary):
     last_name: Optional[str] = None
     email: Optional[str] = None
     avatar_icon: Optional[AvatarIcon] = None
+    avatar_updated_at: Optional[datetime] = None
 
 
 class LoginRequest(BaseModel):
@@ -229,7 +231,10 @@ class QuizAttemptHistoryItem(BaseModel):
     quiz_id: UUID
     quiz_name: Optional[str] = None
     created_at: datetime
-    completed_at: datetime
+    # Null for an unfinished attempt, listed only with include_unfinished.
+    completed_at: Optional[datetime] = None
+    # The latest of starting, answering and completing.
+    last_activity_at: datetime
     duration_seconds: Optional[int] = None
     score: int
     total_questions: int
@@ -338,3 +343,95 @@ class QuizTopicResult(BaseModel):
     accuracy: Optional[float] = None
     # Time of the most recent counted attempt; None when there are no attempts.
     last_attempt_at: Optional[datetime] = None
+
+
+# --- CLASSROOM SCHEMAS ---
+
+ClassroomName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+
+
+class ClassroomCreate(BaseModel):
+    name: ClassroomName
+
+
+class ClassroomUpdate(BaseModel):
+    name: ClassroomName
+
+
+# What the teacher (or an admin) sees of their own classroom.
+class ClassroomResponse(BaseModel):
+    id: UUID
+    name: str
+    teacher_id: UUID
+    join_code: str
+    student_count: int
+    created_at: datetime
+
+
+class ClassroomJoinRequest(BaseModel):
+    # Spaces, dashes and case are ignored, so "abc-123" finds "ABC123".
+    code: Annotated[str, Field(min_length=1, max_length=20)]
+
+
+# What a student sees of a classroom they joined: never the code or the others.
+class JoinedClassroomResponse(BaseModel):
+    id: UUID
+    name: str
+    teacher_name: str
+    joined_at: datetime
+
+
+# In the analytics only completed attempts made after the student joined count.
+# An accuracy is correct answers / answers given, between 0 and 1; None when
+# nothing was answered. Times are in seconds.
+
+
+class ClassroomStudentStats(BaseModel):
+    user_id: UUID
+    username: str
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    joined_at: datetime
+    completed_attempts: int
+    # Different quizzes completed at least once.
+    quizzes_completed: int
+    answer_count: int
+    correct_count: int
+    accuracy: Optional[float] = None
+    total_time_seconds: int
+    # Per completed attempt; None without attempts.
+    average_time_seconds: Optional[float] = None
+    last_completed_at: Optional[datetime] = None
+
+
+class ClassroomQuizStats(BaseModel):
+    quiz_id: UUID
+    quiz_name: Optional[str] = None
+    question_count: int
+    completed_attempts: int
+    # Students who completed the quiz at least once.
+    student_count: int
+    accuracy: Optional[float] = None
+    average_time_seconds: Optional[float] = None
+
+
+class ClassroomSummary(BaseModel):
+    student_count: int
+    # Students with at least one counted attempt.
+    active_student_count: int
+    completed_attempts: int
+    # The mean of the active students' accuracies, so every student weighs the
+    # same however many quizzes they did.
+    average_accuracy: Optional[float] = None
+    # Per completed attempt, over the whole class.
+    average_time_seconds: Optional[float] = None
+    # Total time per active student.
+    average_total_time_seconds: Optional[float] = None
+
+
+class ClassroomAnalyticsResponse(BaseModel):
+    classroom: ClassroomResponse
+    summary: ClassroomSummary
+    students: List[ClassroomStudentStats]
+    # Every quiz, also those nobody has completed yet.
+    quizzes: List[ClassroomQuizStats]

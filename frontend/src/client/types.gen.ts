@@ -15,6 +15,204 @@ export type BodyUploadAvatar = {
 };
 
 /**
+ * ClassroomAnalyticsResponse
+ */
+export type ClassroomAnalyticsResponse = {
+    classroom: ClassroomResponse;
+    summary: ClassroomSummary;
+    /**
+     * Students
+     */
+    students: Array<ClassroomStudentStats>;
+    /**
+     * Quizzes
+     */
+    quizzes: Array<ClassroomQuizStats>;
+};
+
+/**
+ * ClassroomCreate
+ */
+export type ClassroomCreate = {
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * ClassroomJoinRequest
+ */
+export type ClassroomJoinRequest = {
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
+ * ClassroomQuizStats
+ */
+export type ClassroomQuizStats = {
+    /**
+     * Quiz Id
+     */
+    quiz_id: string;
+    /**
+     * Quiz Name
+     */
+    quiz_name?: string | null;
+    /**
+     * Question Count
+     */
+    question_count: number;
+    /**
+     * Completed Attempts
+     */
+    completed_attempts: number;
+    /**
+     * Student Count
+     */
+    student_count: number;
+    /**
+     * Accuracy
+     */
+    accuracy?: number | null;
+    /**
+     * Average Time Seconds
+     */
+    average_time_seconds?: number | null;
+};
+
+/**
+ * ClassroomResponse
+ */
+export type ClassroomResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Teacher Id
+     */
+    teacher_id: string;
+    /**
+     * Join Code
+     */
+    join_code: string;
+    /**
+     * Student Count
+     */
+    student_count: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * ClassroomStudentStats
+ */
+export type ClassroomStudentStats = {
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Username
+     */
+    username: string;
+    /**
+     * First Name
+     */
+    first_name?: string | null;
+    /**
+     * Last Name
+     */
+    last_name?: string | null;
+    /**
+     * Joined At
+     */
+    joined_at: string;
+    /**
+     * Completed Attempts
+     */
+    completed_attempts: number;
+    /**
+     * Quizzes Completed
+     */
+    quizzes_completed: number;
+    /**
+     * Answer Count
+     */
+    answer_count: number;
+    /**
+     * Correct Count
+     */
+    correct_count: number;
+    /**
+     * Accuracy
+     */
+    accuracy?: number | null;
+    /**
+     * Total Time Seconds
+     */
+    total_time_seconds: number;
+    /**
+     * Average Time Seconds
+     */
+    average_time_seconds?: number | null;
+    /**
+     * Last Completed At
+     */
+    last_completed_at?: string | null;
+};
+
+/**
+ * ClassroomSummary
+ */
+export type ClassroomSummary = {
+    /**
+     * Student Count
+     */
+    student_count: number;
+    /**
+     * Active Student Count
+     */
+    active_student_count: number;
+    /**
+     * Completed Attempts
+     */
+    completed_attempts: number;
+    /**
+     * Average Accuracy
+     */
+    average_accuracy?: number | null;
+    /**
+     * Average Time Seconds
+     */
+    average_time_seconds?: number | null;
+    /**
+     * Average Total Time Seconds
+     */
+    average_total_time_seconds?: number | null;
+};
+
+/**
+ * ClassroomUpdate
+ */
+export type ClassroomUpdate = {
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * ContactMessageCreate
  */
 export type ContactMessageCreate = {
@@ -163,6 +361,28 @@ export type IalaLightResponse = {
 };
 
 /**
+ * JoinedClassroomResponse
+ */
+export type JoinedClassroomResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Teacher Name
+     */
+    teacher_name: string;
+    /**
+     * Joined At
+     */
+    joined_at: string;
+};
+
+/**
  * LoginRequest
  */
 export type LoginRequest = {
@@ -276,6 +496,10 @@ export type PublicQuizQuestionResponse = {
      * Iala Light Id
      */
     iala_light_id?: string | null;
+    /**
+     * Answer Image Url
+     */
+    answer_image_url?: string | null;
     /**
      * Position
      */
@@ -449,6 +673,10 @@ export type QuizQuestionCreate = {
      */
     position?: number;
     /**
+     * Answer Image Url
+     */
+    answer_image_url?: string | null;
+    /**
      * Options
      */
     options?: Array<QuizQuestionOptionCreate>;
@@ -561,6 +789,10 @@ export type QuizQuestionResponse = {
      */
     position?: number;
     /**
+     * Answer Image Url
+     */
+    answer_image_url?: string | null;
+    /**
      * Id
      */
     id: string;
@@ -606,6 +838,10 @@ export type QuizQuestionUpdate = {
      * Position
      */
     position?: number | null;
+    /**
+     * Answer Image Url
+     */
+    answer_image_url?: string | null;
 };
 
 /**
@@ -816,7 +1052,7 @@ export type UserResponse = {
 /**
  * UserRole
  */
-export type UserRole = 'admin' | 'user';
+export type UserRole = 'admin' | 'teacher' | 'user';
 
 /**
  * UserSummary
@@ -2030,6 +2266,306 @@ export type ListQuizResultsByTopicResponses = {
 };
 
 export type ListQuizResultsByTopicResponse = ListQuizResultsByTopicResponses[keyof ListQuizResultsByTopicResponses];
+
+export type JoinClassroomData = {
+    body: ClassroomJoinRequest;
+    path?: never;
+    query?: never;
+    url: '/classrooms/join';
+};
+
+export type JoinClassroomErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type JoinClassroomError = JoinClassroomErrors[keyof JoinClassroomErrors];
+
+export type JoinClassroomResponses = {
+    /**
+     * Successful Response
+     */
+    201: JoinedClassroomResponse;
+};
+
+export type JoinClassroomResponse = JoinClassroomResponses[keyof JoinClassroomResponses];
+
+export type ListJoinedClassroomsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/classrooms/joined';
+};
+
+export type ListJoinedClassroomsResponses = {
+    /**
+     * Response List Joined Classrooms
+     *
+     * Successful Response
+     */
+    200: Array<JoinedClassroomResponse>;
+};
+
+export type ListJoinedClassroomsResponse = ListJoinedClassroomsResponses[keyof ListJoinedClassroomsResponses];
+
+export type LeaveClassroomData = {
+    body?: never;
+    path: {
+        /**
+         * Classroom Id
+         */
+        classroom_id: string;
+    };
+    query?: never;
+    url: '/classrooms/joined/{classroom_id}';
+};
+
+export type LeaveClassroomErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LeaveClassroomError = LeaveClassroomErrors[keyof LeaveClassroomErrors];
+
+export type LeaveClassroomResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type LeaveClassroomResponse = LeaveClassroomResponses[keyof LeaveClassroomResponses];
+
+export type ListClassroomsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/classrooms';
+};
+
+export type ListClassroomsResponses = {
+    /**
+     * Response List Classrooms
+     *
+     * Successful Response
+     */
+    200: Array<ClassroomResponse>;
+};
+
+export type ListClassroomsResponse = ListClassroomsResponses[keyof ListClassroomsResponses];
+
+export type CreateClassroomData = {
+    body: ClassroomCreate;
+    path?: never;
+    query?: never;
+    url: '/classrooms';
+};
+
+export type CreateClassroomErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateClassroomError = CreateClassroomErrors[keyof CreateClassroomErrors];
+
+export type CreateClassroomResponses = {
+    /**
+     * Successful Response
+     */
+    201: ClassroomResponse;
+};
+
+export type CreateClassroomResponse = CreateClassroomResponses[keyof CreateClassroomResponses];
+
+export type DeleteClassroomData = {
+    body?: never;
+    path: {
+        /**
+         * Classroom Id
+         */
+        classroom_id: string;
+    };
+    query?: never;
+    url: '/classrooms/{classroom_id}';
+};
+
+export type DeleteClassroomErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteClassroomError = DeleteClassroomErrors[keyof DeleteClassroomErrors];
+
+export type DeleteClassroomResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteClassroomResponse = DeleteClassroomResponses[keyof DeleteClassroomResponses];
+
+export type GetClassroomData = {
+    body?: never;
+    path: {
+        /**
+         * Classroom Id
+         */
+        classroom_id: string;
+    };
+    query?: never;
+    url: '/classrooms/{classroom_id}';
+};
+
+export type GetClassroomErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetClassroomError = GetClassroomErrors[keyof GetClassroomErrors];
+
+export type GetClassroomResponses = {
+    /**
+     * Successful Response
+     */
+    200: ClassroomResponse;
+};
+
+export type GetClassroomResponse = GetClassroomResponses[keyof GetClassroomResponses];
+
+export type UpdateClassroomData = {
+    body: ClassroomUpdate;
+    path: {
+        /**
+         * Classroom Id
+         */
+        classroom_id: string;
+    };
+    query?: never;
+    url: '/classrooms/{classroom_id}';
+};
+
+export type UpdateClassroomErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateClassroomError = UpdateClassroomErrors[keyof UpdateClassroomErrors];
+
+export type UpdateClassroomResponses = {
+    /**
+     * Successful Response
+     */
+    200: ClassroomResponse;
+};
+
+export type UpdateClassroomResponse = UpdateClassroomResponses[keyof UpdateClassroomResponses];
+
+export type RegenerateJoinCodeData = {
+    body?: never;
+    path: {
+        /**
+         * Classroom Id
+         */
+        classroom_id: string;
+    };
+    query?: never;
+    url: '/classrooms/{classroom_id}/join-code';
+};
+
+export type RegenerateJoinCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RegenerateJoinCodeError = RegenerateJoinCodeErrors[keyof RegenerateJoinCodeErrors];
+
+export type RegenerateJoinCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: ClassroomResponse;
+};
+
+export type RegenerateJoinCodeResponse = RegenerateJoinCodeResponses[keyof RegenerateJoinCodeResponses];
+
+export type RemoveMemberData = {
+    body?: never;
+    path: {
+        /**
+         * Classroom Id
+         */
+        classroom_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/classrooms/{classroom_id}/members/{user_id}';
+};
+
+export type RemoveMemberErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RemoveMemberError = RemoveMemberErrors[keyof RemoveMemberErrors];
+
+export type RemoveMemberResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveMemberResponse = RemoveMemberResponses[keyof RemoveMemberResponses];
+
+export type GetClassroomAnalyticsData = {
+    body?: never;
+    path: {
+        /**
+         * Classroom Id
+         */
+        classroom_id: string;
+    };
+    query?: never;
+    url: '/classrooms/{classroom_id}/analytics';
+};
+
+export type GetClassroomAnalyticsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetClassroomAnalyticsError = GetClassroomAnalyticsErrors[keyof GetClassroomAnalyticsErrors];
+
+export type GetClassroomAnalyticsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ClassroomAnalyticsResponse;
+};
+
+export type GetClassroomAnalyticsResponse = GetClassroomAnalyticsResponses[keyof GetClassroomAnalyticsResponses];
 
 export type ListIalaLightsData = {
     body?: never;

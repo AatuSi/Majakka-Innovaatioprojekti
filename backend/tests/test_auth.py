@@ -12,6 +12,7 @@ PUBLIC_ROUTES = {
     ("POST", "/users"), 
     ("GET", "/health"), 
     ("POST", "/contact"),
+    ("GET", "/users/{user_id}/avatar"),
     ("GET", "/public/quizzes"),
     ("GET", "/public/quizzes/{quiz_id}"),
     ("POST", "/public/quizzes/{quiz_id}/answers/check"), 

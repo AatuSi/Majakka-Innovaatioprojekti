@@ -1,3 +1,9 @@
+import pytest
+
+from database import SessionLocal
+import models
+
+
 def test_create_user(client):
     response = client.post(
         "/users",
@@ -287,3 +293,69 @@ def test_delete_user(client):
 
     assert delete_response.status_code == 204
     assert get_response.status_code == 404
+
+# --- Teacher role ---
+
+
+def _register_and_login(client, username):
+    user = client.post(
+        "/users",
+        json={"username": username, "password": "secret123"},
+    ).json()
+    token = client.post(
+        "/auth/login",
+        json={"username": username, "password": "secret123"},
+    ).json()["access_token"]
+    return user, {"Authorization": f"Bearer {token}"}
+
+
+@pytest.mark.parametrize("role", ["teacher", "admin"])
+def test_registering_cannot_choose_a_privileged_role(anon_client, role):
+    response = anon_client.post(
+        "/users",
+        json={"username": "alice", "password": "secret123", "role": role},
+    )
+
+    assert response.status_code == 403
+
+
+def test_admin_can_make_a_user_a_teacher(client):
+    user_id = client.post(
+        "/users",
+        json={"username": "alice", "password": "secret123"},
+    ).json()["id"]
+
+    response = client.put(f"/users/{user_id}", json={"role": "teacher"})
+
+    assert response.status_code == 200
+    assert response.json()["role"] == "teacher"
+    assert client.get(f"/users/{user_id}").json()["role"] == "teacher"
+
+
+def test_user_cannot_make_themselves_a_teacher(anon_client):
+    user, headers = _register_and_login(anon_client, "alice")
+
+    response = anon_client.put(
+        f"/users/{user['id']}",
+        json={"role": "teacher"},
+        headers=headers,
+    )
+
+    assert response.status_code == 403
+
+
+def test_teacher_cannot_change_roles(anon_client):
+    user, headers = _register_and_login(anon_client, "teacher")
+    with SessionLocal() as db:
+        db.query(models.User).filter(models.User.id == user["id"]).update(
+            {"role": models.UserRole.TEACHER}
+        )
+        db.commit()
+
+    response = anon_client.put(
+        f"/users/{user['id']}",
+        json={"role": "admin"},
+        headers=headers,
+    )
+
+    assert response.status_code == 403

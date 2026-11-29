@@ -49,6 +49,9 @@ def clean_tables():
         "quiz_questions",
         "quizzes",
         "iala_lights",
+        "classroom_members",
+        "classrooms",
+        "user_avatars",
         "users",
         "contact_messages"
     ]

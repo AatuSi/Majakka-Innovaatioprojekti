@@ -8,3 +8,5 @@ pytest
 pytest-env
 httpx2
 dotenv
+python-multipart
+pillow
