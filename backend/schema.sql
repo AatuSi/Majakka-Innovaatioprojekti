@@ -53,12 +53,18 @@ CREATE TABLE quiz_questions (
     iala_light_id UUID,
     question_text TEXT,
     answer_image_url TEXT,
+    -- IALA light code shown as an animation, e.g. 'Pv(6)+KV' or 'V(2) P'.
+    light_code    VARCHAR(50),
+    -- 'before_answer' shows the light with the question, 'after_answer' with the explanation.
+    light_display VARCHAR(20) NOT NULL DEFAULT 'after_answer',
     explanation   TEXT,
     hint          TEXT,
     topic         VARCHAR(100),
     position      INT         NOT NULL DEFAULT 0,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
 
+    CONSTRAINT quiz_questions_light_display_check
+        CHECK (light_display IN ('before_answer', 'after_answer')),
     CONSTRAINT quiz_questions_quiz_id_fkey
         FOREIGN KEY (quiz_id) REFERENCES quizzes (id)
         ON UPDATE CASCADE ON DELETE CASCADE,
