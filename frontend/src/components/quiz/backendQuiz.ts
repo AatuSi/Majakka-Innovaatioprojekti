@@ -16,6 +16,8 @@ export function mapBackendQuiz(
     questions: (quiz.questions ?? []).map((question) => ({
       id: question.id,
       answerImageUrl: question.answer_image_url,
+      lightCode: question.light_code ?? undefined,
+      lightDisplay: question.light_display ?? 'after_answer',
       prompt: question.question_text ?? '',
       hint: question.hint ?? undefined,
       options: (question.options ?? []).map((option) => ({
@@ -24,4 +26,4 @@ export function mapBackendQuiz(
       })),
     })),
   }
-}
+}
