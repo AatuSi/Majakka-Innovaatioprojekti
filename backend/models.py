@@ -74,6 +74,10 @@ class QuizQuestion(Base):
     quiz_id = Column(UUID(as_uuid=True), ForeignKey("quizzes.id", ondelete="CASCADE"), nullable=False, index=True)
     iala_light_id = Column(UUID(as_uuid=True), ForeignKey("iala_lights.id", ondelete="SET NULL"), nullable=True, index=True)
     answer_image_url = Column(Text, nullable=True)
+    # IALA light code shown as an animation, e.g. "Pv(6)+KV" or "V(2) P".
+    light_code = Column(String(50), nullable=True)
+    # "before_answer" shows the light with the question, "after_answer" with the explanation.
+    light_display = Column(String(20), nullable=False, default="after_answer", server_default="after_answer")
     question_text = Column(Text, nullable=True)
     explanation = Column(Text, nullable=True)
     hint = Column(Text, nullable=True)

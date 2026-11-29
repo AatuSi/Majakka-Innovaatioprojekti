@@ -2548,6 +2548,37 @@
             ],
             "title": "Iala Light Id"
           },
+          "answer_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Image Url"
+          },
+          "light_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Code"
+          },
+          "light_display": {
+            "type": "string",
+            "enum": [
+              "before_answer",
+              "after_answer"
+            ],
+            "title": "Light Display",
+            "default": "after_answer"
+          },
           "position": {
             "type": "integer",
             "maximum": 2147483647.0,
@@ -2864,6 +2895,38 @@
             "title": "Position",
             "default": 0
           },
+          "answer_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Image Url"
+          },
+          "light_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Code"
+          },
+          "light_display": {
+            "type": "string",
+            "enum": [
+              "before_answer",
+              "after_answer"
+            ],
+            "title": "Light Display",
+            "default": "after_answer"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/QuizQuestionOptionCreate"
@@ -3097,6 +3160,38 @@
             "title": "Position",
             "default": 0
           },
+          "answer_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Image Url"
+          },
+          "light_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Code"
+          },
+          "light_display": {
+            "type": "string",
+            "enum": [
+              "before_answer",
+              "after_answer"
+            ],
+            "title": "Light Display",
+            "default": "after_answer"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -3200,6 +3295,44 @@
               }
             ],
             "title": "Position"
+          },
+          "answer_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Image Url"
+          },
+          "light_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Code"
+          },
+          "light_display": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "before_answer",
+                  "after_answer"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Display"
           }
         },
         "type": "object",
