@@ -16,6 +16,9 @@ Password = Annotated[str, Field(min_length=1)]
 PersonName = Annotated[str, Field(min_length=1, max_length=100)]
 Email = Annotated[str, Field(min_length=3, max_length=320)]
 AvatarIcon = Literal["user", "graduation-cap"]
+LightCode = Annotated[str, Field(max_length=50)]
+# When a question's IALA light is shown: with the question or after answering.
+LightDisplay = Literal["before_answer", "after_answer"]
 TimeSpentMs = Annotated[int, Field(ge=0, le=2**31 - 1)]
 
 
@@ -132,6 +135,8 @@ class QuizQuestionBase(BaseModel):
     iala_light_id: Optional[UUID] = None
     position: Position = 0
     answer_image_url: Optional[str] = None
+    light_code: Optional[LightCode] = None
+    light_display: LightDisplay = "after_answer"
 
 
 class QuizQuestionCreate(QuizQuestionBase):
@@ -148,6 +153,8 @@ class QuizQuestionUpdate(BaseModel):
     iala_light_id: Optional[UUID] = None
     position: Optional[Position] = None
     answer_image_url: Optional[str] = None
+    light_code: Optional[LightCode] = None
+    light_display: Optional[LightDisplay] = None
 
 
 class QuizQuestionResponse(QuizQuestionBase):
@@ -292,6 +299,8 @@ class PublicQuizQuestionResponse(BaseModel):
     hint: Optional[str] = None
     iala_light_id: Optional[UUID] = None
     answer_image_url: Optional[str] = None
+    light_code: Optional[str] = None
+    light_display: LightDisplay = "after_answer"
     position: Position = 0
     created_at: datetime
     options: List[PublicQuizQuestionOptionResponse] = []
