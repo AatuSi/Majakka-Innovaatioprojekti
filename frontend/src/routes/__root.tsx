@@ -8,6 +8,7 @@ import {
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import Footer from "../components/Footer";
+import GlobalToast from "../components/GlobalToast";
 import Header from "../components/Header";
 import { getAccessToken } from "../api/config";
 import { useAuthUser } from "../components/authUserStore";
@@ -75,9 +76,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         ) : (
           <main className="flex flex-1 flex-col">{children}</main>
         )}
-
         {!isLoginRoute && !showAdminChrome && <Footer />}
-
+        <GlobalToast />
         <TanStackDevtools
           config={{
             position: "bottom-right",

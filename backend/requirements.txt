@@ -7,4 +7,6 @@ pyjwt
 pytest
 pytest-env
 httpx2
+python-multipart
+pillow
 dotenv

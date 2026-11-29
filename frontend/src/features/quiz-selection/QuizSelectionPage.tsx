@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { listPublicQuizzes } from '../../client'
 import { getApiErrorMessage } from '../../api/errors'
+import { quizPagePath } from './quizPages'
 
 export default function QuizSelectionPage() {
   const [quizzes, setQuizzes] = useState<
@@ -23,6 +24,7 @@ export default function QuizSelectionPage() {
 
     void loadQuizzes()
   }, [])
+
 
   if (error) {
     return <p className="p-8 text-red-300">{error}</p>
@@ -50,11 +52,17 @@ export default function QuizSelectionPage() {
         ) : (
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             {quizzes.map((quiz) => {
+              // IALA and COLREG have their own pages; any other quiz, such as
+              // one made in the admin page, runs on the generic quiz page.
+              const path = quizPagePath(quiz.name)
+              const linkProps = path
+                ? { to: path }
+                : { to: '/quiz/$quizId' as const, params: { quizId: quiz.id } }
+
               return (
                 <Link
                   key={quiz.id}
-                  to="/quiz/$quizId"
-                  params={{ quizId: quiz.id }}
+                  {...linkProps}
                   className="rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:border-amber-300/60 hover:bg-white/10"
                 >
                   <h2 className="font-serif text-2xl font-semibold">

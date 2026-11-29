@@ -16,15 +16,6 @@ router = APIRouter(prefix="/contact", tags=["contact"])
 # each of them declares it here.
 admin_only = [Depends(require_admin)]
 
-
-@router.get("", response_model=list[schemas.ContactMessageResponse], dependencies=[Depends(require_admin)])
-def list_contact_messages(db: Session = Depends(get_db)):
-    return (
-        db.query(models.ContactMessage)
-        .order_by(models.ContactMessage.created_at.desc())
-        .all()
-    )
-
 @router.post("", status_code=201,response_model=schemas.ContactMessageResponse,)
 def create_contact_message(
     contact: schemas.ContactMessageCreate,

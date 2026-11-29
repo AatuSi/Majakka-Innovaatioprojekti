@@ -4,12 +4,12 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from database import get_db
-from security import get_current_user
+from security import require_admin
 import models
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
-@router.get("/metrics", dependencies=[Depends(get_current_user)])
+@router.get("/metrics", dependencies=[Depends(require_admin)])
 def get_admin_metrics(
     start_date: date | None = Query(None),
     end_date: date | None = Query(None),

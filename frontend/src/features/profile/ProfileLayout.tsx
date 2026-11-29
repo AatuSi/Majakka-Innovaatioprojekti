@@ -7,6 +7,7 @@ import {
   faRightFromBracket,
   faSquarePollVertical,
   faEnvelope,
+  faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons'
 import { getAccessToken } from '#/api/config'
 import { openAuthModal } from '#/components/authModalStore'
@@ -21,6 +22,10 @@ const navLinks = [
   { label: 'Tilastot', icon: faSquarePollVertical, to: '/profile/stats' },
   { label: 'Asetukset', icon: faGear, to: '/profile/settings' },
 ] as const
+
+// Shown after the profile tabs to admins only. The admin page checks the role
+// itself as well, so this only hides a link other users couldn't use anyway.
+const adminLink = { label: 'Ylläpito', icon: faShieldHalved, to: '/admin' } as const
 
 // Same animated underline as the main navigation in the site header.
 const tabBase =
@@ -148,6 +153,14 @@ export default function ProfileLayout() {
                   </li>
                 )
               })}
+              {authUser.role === 'admin' && (
+                <li>
+                  <Link to={adminLink.to} className={`${tabBase} ${tabInactive}`}>
+                    <FontAwesomeIcon icon={adminLink.icon} className="text-sm" />
+                    {adminLink.label}
+                  </Link>
+                </li>
+              )}
             </ul>
           </nav>
         </div>
