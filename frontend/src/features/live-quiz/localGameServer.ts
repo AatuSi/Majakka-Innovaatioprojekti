@@ -48,7 +48,7 @@ interface PendingAnswer {
 /**
  * Runs a whole live quiz in the browser, standing in for the real game
  * server: it owns the timers, checks and scores answers, and plays the bot
- * opponents. The UI sees only GameTransport, so the WebSocket version can
+ * opponents. The UI sees only GameTransport, so the Socket.io version can
  * replace this class without changes to the screens.
  */
 export class LocalGameServer implements GameTransport {

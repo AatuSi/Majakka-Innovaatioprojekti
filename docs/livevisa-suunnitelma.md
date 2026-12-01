@@ -81,8 +81,12 @@ teksti, ja kaikki väriyhdistelmät täyttävät WCAG AA -kontrastin.
   sivustolla. Tyylit tulevat sivuston nykyisestä teemasta
   (`features/profile/profileStyles.ts`: tummansininen tausta ja ruudukko,
   `#1D90F4`-korostus, `#1E2839`-kortit, viistetyt pääpainikkeet).
-- **Backend:** tiimin backend-kehittäjä toteuttaa backendin. Frontend ei saa
-  odottaa sitä, mutta sen pitää olla valmis kytkettäväksi.
+- **Backend:** Python ja FastAPI (`backend/`). Tiimin backend-kehittäjä
+  toteuttaa livevisan palvelinosan. Frontend ei saa odottaa sitä, mutta sen
+  pitää olla valmis kytkettäväksi.
+- **Reaaliaikayhteys:** Socket.io (palvelimella `python-socketio`, selaimessa
+  `socket.io-client`). Se hoitaa uudelleenyhdistämisen ja varayhteyden
+  (long polling) itse, ja sen huoneet sopivat suoraan peleihin.
 - **Sisältö:** olemassa olevat IALA- ja COLREG-kysymykset vastausvaihtoehtoineen
   ja perusteluineen.
 
@@ -132,8 +136,8 @@ ja lähettää pelaajan toiminnot viesteinä. Tila on palvelimen vastuulla.
 - **Vaihe 1 (tehty, demo):** `LocalGameServer` ajaa koko pelin selaimessa
   simuloituja vastustajia (botteja) vastaan samalla viestirajapinnalla.
   Peli on pelattavissa nyt, ilman backendiä.
-- **Vaihe 2:** backend toteuttaa saman viestisopimuksen WebSocketilla.
-  Frontendiin tulee `WebSocketGameTransport` (noin sata riviä) sekä vetäjän
+- **Vaihe 2:** backend toteuttaa saman viestisopimuksen Socket.io:lla.
+  Frontendiin tulee `SocketIoGameTransport` (noin sata riviä) sekä vetäjän
   ja pelaajan näkymäjako. Näkymiin ei tarvitse koskea.
 - **Plussat:** frontend ei odota backendiä. Viestisopimus (`types.ts`) toimii
   backendin määrittelynä. Käyttöliittymä on valmiiksi testattu, kun backend
@@ -239,18 +243,60 @@ tila.
 
 ## 5. Backendin vastuut (vaihe 2)
 
-Ehdotus. Polut ja nimet voi vapaasti muuttaa, kunhan viestien muoto pysyy
-`types.ts`:n mukaisena.
+Ehdotus. Polut ja tapahtumien nimet voi vapaasti muuttaa, kunhan viestien
+muoto pysyy `types.ts`:n mukaisena.
 
-**Rajapinta**
+### Socket.io FastAPIn rinnalla
 
-- `POST /live-games`: vetäjä luo pelin (`{ quizId? , settings }`). Palauttaa
-  `{ pin, hostToken }`. Kirjautuminen vaaditaan.
-- `WS /live-games/{pin}/ws?token=…`: kaikki pelin viestit. Vetäjä käyttää
-  `hostToken`ia, pelaaja saa oman `playerToken`in `join`-viestin jälkeen.
-  Tunnisteella pelaaja voi yhdistää uudelleen samaan paikkaan.
+`python-socketio` kytketään samaan palvelimeen FastAPIn kanssa, joten
+erillistä palvelua ei tarvita:
 
-**Palvelimen pitää**
+```python
+# main.py
+import socketio
+
+sio = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins=[...])
+asgi_app = socketio.ASGIApp(sio, other_asgi_app=app)  # uvicorn main:asgi_app
+```
+
+- **Peli = huone.** Kun vetäjä luo pelin, palvelin arpoo PIN-koodin ja luo
+  saman nimisen huoneen. Pelaaja, joka antaa koodin, liitetään huoneeseen
+  (`await sio.enter_room(sid, pin)`).
+- **Aktiiviset pelit muistissa.** Pelejä on käynnissä vähän kerrallaan, joten
+  ne voi pitää globaalissa sanakirjassa `games: dict[str, Game]` (avaimena
+  PIN). `LocalGameServer` (`frontend/src/features/live-quiz/localGameServer.ts`)
+  on valmis malli `Game`-luokan logiikalle: vaiheet, ajastimet, tarkistus ja
+  pisteytys.
+- **Ajastimet** ovat asyncio-tehtäviä palvelimella
+  (`sio.start_background_task`), ei selaimessa.
+- **Rajoitukset:** uvicorn ajetaan yhdellä prosessilla (ei `--workers 2` tai
+  enempää), koska muistissa olevat pelit eivät näy muille prosesseille.
+  Palvelimen uudelleenkäynnistys katkaisee käynnissä olevat pelit. Tässä
+  projektissa kumpikaan ei ole ongelma.
+
+### Rajapinta
+
+- `POST /live-games` (REST): vetäjä luo pelin (`{ quizSet, mode }`).
+  Palauttaa `{ pin, hostToken }`. Kirjautuminen vaaditaan.
+- **Socket.io-yhteys:** asiakas yhdistää ja kertoo pelin
+  `auth`-tiedoissa: `io(url, { auth: { pin, hostToken? , playerToken? } })`.
+  Palvelin tarkistaa PIN-koodin `connect`-käsittelijässä ja liittää socketin
+  huoneeseen.
+- **Asiakas → palvelin:** yksi tapahtuma `message`, jonka sisältö on
+  `ClientMessage` (`join`, `configure`, `start`, `answer`, `next`,
+  `playAgain`). Pelaaja saa `join`-viestin jälkeen oman `playerToken`in,
+  jolla hän palaa samaan paikkaan yhteyskatkon jälkeen.
+- **Palvelin → asiakas:** tapahtuma `snapshot`, jonka sisältö on
+  `GameSnapshot`.
+
+**Huom: kaikille ei voi lähettää samaa tilannekuvaa.** Snapshotissa on
+pelaajakohtaista tietoa (`you`, `yourAnswerId`, `reveal.you`), joten
+pelkkä `sio.emit("snapshot", data, room=pin)` ei riitä. Yksinkertaisin tapa
+on käydä huoneen pelaajat läpi ja lähettää jokaiselle oma versio
+(`await sio.emit("snapshot", snapshot_for(player), to=player.sid)`).
+Pelaajia on kymmeniä, joten tämä on riittävän kevyttä.
+
+### Palvelimen pitää
 
 1. **Pitää ajan:** kysymyksen alku ja `phaseEndsAt` palvelimen kellosta.
    Liitä jokaiseen viestiin myös `serverNow`, jotta asiakas voi korjata oman
@@ -265,19 +311,38 @@ Ehdotus. Polut ja nimet voi vapaasti muuttaa, kunhan viestien muoto pysyy
 6. **Hoitaa aulan:** nimimerkkien yksilöllisyys ja pituusraja, pelaajamäärän
    yläraja, pelin lukitus alkamisen jälkeen (tai myöhäinen liittyminen
    nollapisteillä).
-7. **Siivota:** pelit vanhenevat, kun niissä ei ole tapahtunut mitään
-   (esim. 2 h).
-8. **Tallentaa tulokset:** kirjautuneiden pelaajien vastaukset nykyisiin
-   `quiz_attempts`- ja `quiz_responses`-tauluihin, jotta livevisa näkyy myös
-   profiilin tilastoissa.
+7. **Siivota:** peli poistetaan sanakirjasta, kun se on päättynyt tai kun
+   siinä ei ole tapahtunut mitään (esim. 2 h).
+
+### Tietokanta: ei muutoksia ensimmäiseen versioon
+
+Livevisa ei tarvitse yhtään uutta taulua. Kaikki pelin aikainen tieto
+(pelaajat, vastaukset, pisteet) on palvelimen muistissa ja katoaa, kun peli
+päättyy. Kysymykset luetaan nykyisistä `quiz_questions`- ja
+`quiz_question_options`-tauluista.
+
+**Ensimmäinen versio ei tallenna tuloksia.** Tallennus lisätään vasta, jos
+sille tulee tarve (esim. opettaja haluaa nähdä ryhmän tulokset jälkikäteen).
+Silloinkaan uusia tauluja ei tarvita:
+
+- `quiz_attempts`- ja `quiz_responses`-taulut sopivat sellaisenaan, jolloin
+  livevisa näkyisi myös profiilin tilastoissa.
+- `quiz_attempts.user_id` on pakollinen, joten vain kirjautuneiden
+  pelaajien tulokset voi tallentaa. Nimimerkillä pelanneet jäävät pois.
+- `quiz_attempts.quiz_id` on yksi visa. Sekoitus-aiheessa kysymyksiä on
+  kahdesta visasta, joten sen tulokset tallennettaisiin kahtena
+  suorituksena tai jätettäisiin tallentamatta.
 
 ---
 
 ## 6. Frontendin jatkotyöt
 
-1. `WebSocketGameTransport`, joka toteuttaa `GameTransport`-rajapinnan ja
-   käsittelee kellon poikkeaman ja uudelleenyhdistämisen. `LiveQuizPage`ssa
-   vaihdetaan yksi rivi (`createTransport`).
+1. `SocketIoGameTransport` (`socket.io-client`), joka toteuttaa
+   `GameTransport`-rajapinnan: `send` lähettää `message`-tapahtuman, ja
+   jokainen `snapshot`-tapahtuma päivittää tilan. Lisäksi se korjaa kellon
+   poikkeaman ja tallentaa `playerToken`in, jotta pelaaja palaa samaan
+   paikkaan, kun Socket.io yhdistää uudelleen. `LiveQuizPage`ssa vaihdetaan
+   yksi rivi (`createTransport`).
 2. Vetäjän ja pelaajan näkymät: `/live-quiz/host` (iso näyttö: kysymys,
    ajastin, tulostaulu) ja `/live-quiz/join?pin=` (puhelin: vastausruudut ja
    oma tulos). Nykyiset näkymät jakautuvat näiden kesken
@@ -312,7 +377,9 @@ eikä mitään tallenneta.
 - **Kirjautuminen:** vaaditaanko pelaajilta kirjautuminen, vai riittääkö
   nimimerkki? Ehdotus: vetäjältä vaaditaan, pelaajilta ei.
 - **Aikaraja:** sama kaikille kysymyksille (20 s), vai kysymyskohtainen?
-- **Tilastot:** näkyvätkö livevisan tulokset profiilin tilastoissa?
+- **Tulokset:** tarvitaanko tuloksia pelin jälkeen ollenkaan? Jos
+  tarvitaan, kenelle (opettaja, pelaajan oma profiili)? Ensimmäinen versio
+  ei tallenna mitään (ks. luku 5).
 - **Myöhästyneet:** saako peliin liittyä kesken pelin?
 - **Nimimerkit:** suodatetaanko sopimattomat nimimerkit?
 
@@ -333,4 +400,6 @@ eikä mitään tallenneta.
 - [Meta-analyysi: harjoitustestit ja testiahdistus (Educational Psychology Review)](https://link.springer.com/article/10.1007/s10648-023-09801-w)
 - [Retrieval Practice: kilpailu ja aikaraja voivat lisätä ahdistusta](https://www.retrievalpractice.org/strategies/2019/1/30/retrieval-tic-tac-toe-a-no-stakes-no-anxiety-game-for-retrieval-practice)
 - [Pelillistetyt pisteet ja muistaminen (Computers in Human Behavior 2025)](https://research-portal.uu.nl/ws/portalfiles/portal/277804433/1-s2.0-S0747563225003097-main.pdf)
+- [Socket.IO – Rooms](https://socket.io/docs/v4/rooms/)
+- [python-socketio – dokumentaatio](https://python-socketio.readthedocs.io/)
 - [Reaaliaikaisen visa-alustan arkkitehtuuri](https://levelup.gitconnected.com/uber-design-a-real-time-quiz-platform-like-kahoot-the-quiz-isnt-the-hard-part-6176cda1dca8)

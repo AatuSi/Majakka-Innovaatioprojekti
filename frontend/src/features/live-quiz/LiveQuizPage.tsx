@@ -18,7 +18,7 @@ import RevealScreen from './screens/RevealScreen'
 import './liveQuiz.css'
 
 // The only line that changes when the backend is ready: swap in the
-// WebSocket transport, e.g. () => new WebSocketGameTransport(pin).
+// Socket.io transport, e.g. () => new SocketIoGameTransport(pin).
 const createTransport = () => new LocalGameServer()
 
 const steps = [

@@ -2,7 +2,7 @@
 //
 // The UI only ever talks to a GameTransport. In the demo that is
 // LocalGameServer, which runs the whole game in the browser with simulated
-// opponents. The real version swaps in a WebSocket transport that sends the
+// opponents. The real version swaps in a Socket.io transport that sends the
 // same messages to the backend, so none of the screens need to change.
 // See docs/livevisa-suunnitelma.md for the full contract.
 
