@@ -1,4 +1,4 @@
-import Toast from './Toast'
+import { Toast } from './Toast'
 import { useToast } from './toastStore'
 
 /** The site-wide toast, see showToast. Rendered once, in the root layout. */

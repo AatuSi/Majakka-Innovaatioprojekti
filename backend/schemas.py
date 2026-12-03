@@ -21,6 +21,7 @@ TimeSpentMs = Annotated[int, Field(ge=0, le=2**31 - 1)]
 
 class UserRole(str, Enum):
     ADMIN = "admin"
+    TEACHER = "teacher"
     USER = "user"
 
 
@@ -28,6 +29,9 @@ class UserRole(str, Enum):
 
 class UserBase(BaseModel):
     username: Name
+    first_name: Optional[Annotated[str, Field(max_length=100)]] = None
+    last_name: Optional[Annotated[str, Field(max_length=100)]] = None
+    email: Optional[Annotated[str, Field(max_length=320)]] = None
 
 
 class UserCreate(UserBase):
@@ -45,9 +49,9 @@ class UserCreate(UserBase):
 class UserUpdate(BaseModel):
     username: Optional[Username] = None
     role: Optional[UserRole] = None
-    first_name: Optional[PersonName] = None
-    last_name: Optional[PersonName] = None
-    email: Optional[Email] = None
+    first_name: Optional[Annotated[str, Field(max_length=100)]] = None
+    last_name: Optional[Annotated[str, Field(max_length=100)]] = None
+    email: Optional[Annotated[str, Field(max_length=320)]] = None
     avatar_icon: Optional[AvatarIcon] = None
 
 
@@ -71,6 +75,7 @@ class UserResponse(UserSummary):
     last_name: Optional[str] = None
     email: Optional[str] = None
     avatar_icon: Optional[AvatarIcon] = None
+    avatar_updated_at: Optional[datetime] = None
 
 
 class LoginRequest(BaseModel):
@@ -81,7 +86,7 @@ class LoginRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
-    user:UserResponse
+    user: UserResponse
 
 
 # --- HEALTH SCHEMAS ---

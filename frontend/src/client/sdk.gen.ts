@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CheckPublicAnswerData, CheckPublicAnswerErrors, CheckPublicAnswerResponses, CompleteAttemptData, CompleteAttemptErrors, CompleteAttemptResponses, CreateAttemptData, CreateAttemptErrors, CreateAttemptResponses, CreateContactMessageData, CreateContactMessageErrors, CreateContactMessageResponses, CreateIalaLightData, CreateIalaLightErrors, CreateIalaLightResponses, CreateOptionData, CreateOptionErrors, CreateOptionResponses, CreateQuestionData, CreateQuestionErrors, CreateQuestionResponses, CreateQuizData, CreateQuizErrors, CreateQuizResponses, CreateResponseData, CreateResponseErrors, CreateResponseResponses, CreateUserData, CreateUserErrors, CreateUserResponses, DeleteAttemptData, DeleteAttemptErrors, DeleteAttemptResponses, DeleteAvatarData, DeleteAvatarErrors, DeleteAvatarResponses, DeleteContactMessageData, DeleteContactMessageErrors, DeleteContactMessageResponses, DeleteIalaLightData, DeleteIalaLightErrors, DeleteIalaLightResponses, DeleteOptionData, DeleteOptionErrors, DeleteOptionResponses, DeleteQuestionData, DeleteQuestionErrors, DeleteQuestionResponses, DeleteQuizData, DeleteQuizErrors, DeleteQuizResponses, DeleteResponseData, DeleteResponseErrors, DeleteResponseResponses, DeleteUserData, DeleteUserErrors, DeleteUserResponses, GetAttemptData, GetAttemptErrors, GetAttemptHistoryData, GetAttemptHistoryErrors, GetAttemptHistoryResponses, GetAttemptResponses, GetAvatarData, GetAvatarErrors, GetAvatarResponses, GetContactMessageData, GetContactMessageErrors, GetContactMessageResponses, GetIalaLightData, GetIalaLightErrors, GetIalaLightResponses, GetOptionData, GetOptionErrors, GetOptionResponses, GetPublicQuizData, GetPublicQuizErrors, GetPublicQuizResponses, GetQuestionData, GetQuestionErrors, GetQuestionResponses, GetQuizData, GetQuizErrors, GetQuizResponses, GetResponseData, GetResponseErrors, GetResponseResponses, GetUserData, GetUserErrors, GetUserResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, ListAttemptsData, ListAttemptsResponses, ListContactMessagesData, ListContactMessagesErrors, ListContactMessagesResponses, ListIalaLightsData, ListIalaLightsErrors, ListIalaLightsResponses, ListOptionsData, ListOptionsErrors, ListOptionsResponses, ListPublicQuizzesData, ListPublicQuizzesResponses, ListQuestionsData, ListQuestionsErrors, ListQuestionsResponses, ListQuizResultsByTopicData, ListQuizResultsByTopicErrors, ListQuizResultsByTopicResponses, ListQuizzesData, ListQuizzesResponses, ListResponsesData, ListResponsesErrors, ListResponsesResponses, ListUsersData, ListUsersResponses, LoginData, LoginErrors, LoginResponses, UpdateIalaLightData, UpdateIalaLightErrors, UpdateIalaLightResponses, UpdateOptionData, UpdateOptionErrors, UpdateOptionResponses, UpdateQuestionData, UpdateQuestionErrors, UpdateQuestionResponses, UpdateQuizData, UpdateQuizErrors, UpdateQuizResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UploadAvatarData, UploadAvatarErrors, UploadAvatarResponses } from './types.gen';
+import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CheckPublicAnswerData, CheckPublicAnswerErrors, CheckPublicAnswerResponses, CompleteAttemptData, CompleteAttemptErrors, CompleteAttemptResponses, CreateAttemptData, CreateAttemptErrors, CreateAttemptResponses, CreateContactMessageData, CreateContactMessageErrors, CreateContactMessageResponses, CreateIalaLightData, CreateIalaLightErrors, CreateIalaLightResponses, CreateOptionData, CreateOptionErrors, CreateOptionResponses, CreateQuestionData, CreateQuestionErrors, CreateQuestionResponses, CreateQuizData, CreateQuizErrors, CreateQuizResponses, CreateResponseData, CreateResponseErrors, CreateResponseResponses, CreateUserData, CreateUserErrors, CreateUserResponses, DeleteAttemptData, DeleteAttemptErrors, DeleteAttemptResponses, DeleteAvatarData, DeleteAvatarErrors, DeleteAvatarResponses, DeleteContactMessageData, DeleteContactMessageErrors, DeleteContactMessageResponses, DeleteIalaLightData, DeleteIalaLightErrors, DeleteIalaLightResponses, DeleteOptionData, DeleteOptionErrors, DeleteOptionResponses, DeleteQuestionData, DeleteQuestionErrors, DeleteQuestionResponses, DeleteQuizData, DeleteQuizErrors, DeleteQuizResponses, DeleteResponseData, DeleteResponseErrors, DeleteResponseResponses, DeleteUserData, DeleteUserErrors, DeleteUserResponses, GetAdminMetricsData, GetAdminMetricsErrors, GetAdminMetricsResponses, GetAttemptData, GetAttemptErrors, GetAttemptHistoryData, GetAttemptHistoryResponses, GetAttemptResponses, GetAvatarData, GetAvatarErrors, GetAvatarResponses, GetContactMessageData, GetContactMessageErrors, GetContactMessageResponses, GetIalaLightData, GetIalaLightErrors, GetIalaLightResponses, GetMeData, GetMeResponses, GetOptionData, GetOptionErrors, GetOptionResponses, GetPublicQuizData, GetPublicQuizErrors, GetPublicQuizResponses, GetQuestionData, GetQuestionErrors, GetQuestionResponses, GetQuizData, GetQuizErrors, GetQuizResponses, GetResponseData, GetResponseErrors, GetResponseResponses, GetUserData, GetUserErrors, GetUserResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, ListAttemptsData, ListAttemptsResponses, ListContactMessagesData, ListContactMessagesErrors, ListContactMessagesResponses, ListIalaLightsData, ListIalaLightsErrors, ListIalaLightsResponses, ListOptionsData, ListOptionsErrors, ListOptionsResponses, ListPublicQuizzesData, ListPublicQuizzesResponses, ListQuestionsData, ListQuestionsErrors, ListQuestionsResponses, ListQuizResultsByTopicData, ListQuizResultsByTopicErrors, ListQuizResultsByTopicResponses, ListQuizzesData, ListQuizzesResponses, ListResponsesData, ListResponsesErrors, ListResponsesResponses, ListUsersData, ListUsersResponses, LoginData, LoginErrors, LoginResponses, UpdateIalaLightData, UpdateIalaLightErrors, UpdateIalaLightResponses, UpdateOptionData, UpdateOptionErrors, UpdateOptionResponses, UpdateQuestionData, UpdateQuestionErrors, UpdateQuestionResponses, UpdateQuizData, UpdateQuizErrors, UpdateQuizResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UploadAvatarData, UploadAvatarErrors, UploadAvatarResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -57,6 +57,15 @@ export const createUser = <ThrowOnError extends boolean = false>(options: Option
 });
 
 /**
+ * Get Me
+ */
+export const getMe = <ThrowOnError extends boolean = false>(options?: Options<GetMeData, ThrowOnError>): RequestResult<GetMeResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetMeResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/users/me',
+    ...options
+});
+
+/**
  * Delete User
  */
 export const deleteUser = <ThrowOnError extends boolean = false>(options: Options<DeleteUserData, ThrowOnError>): RequestResult<DeleteUserResponses, DeleteUserErrors, ThrowOnError> => (options.client ?? client).delete<DeleteUserResponses, DeleteUserErrors, ThrowOnError>({
@@ -88,22 +97,7 @@ export const updateUser = <ThrowOnError extends boolean = false>(options: Option
 });
 
 /**
- * Change Password
- */
-export const changePassword = <ThrowOnError extends boolean = false>(options: Options<ChangePasswordData, ThrowOnError>): RequestResult<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError> => (options.client ?? client).post<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/users/{user_id}/password',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
  * Delete Avatar
- *
- * Removes the uploaded picture. Succeeds also when there is none.
  */
 export const deleteAvatar = <ThrowOnError extends boolean = false>(options: Options<DeleteAvatarData, ThrowOnError>): RequestResult<DeleteAvatarResponses, DeleteAvatarErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAvatarResponses, DeleteAvatarErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -113,17 +107,11 @@ export const deleteAvatar = <ThrowOnError extends boolean = false>(options: Opti
 
 /**
  * Get Avatar
- *
- * Returns the user's uploaded picture. Add ?v=<avatar_updated_at> to the URL
- * so that a new upload is not served from the browser cache.
  */
 export const getAvatar = <ThrowOnError extends boolean = false>(options: Options<GetAvatarData, ThrowOnError>): RequestResult<GetAvatarResponses, GetAvatarErrors, ThrowOnError> => (options.client ?? client).get<GetAvatarResponses, GetAvatarErrors, ThrowOnError>({ url: '/users/{user_id}/avatar', ...options });
 
 /**
  * Upload Avatar
- *
- * Saves a PNG, JPEG or WebP picture (max 2 MB) as the user's avatar and
- * makes it the active one by clearing avatar_icon.
  */
 export const uploadAvatar = <ThrowOnError extends boolean = false>(options: Options<UploadAvatarData, ThrowOnError>): RequestResult<UploadAvatarResponses, UploadAvatarErrors, ThrowOnError> => (options.client ?? client).put<UploadAvatarResponses, UploadAvatarErrors, ThrowOnError>({
     ...formDataBodySerializer,
@@ -132,6 +120,19 @@ export const uploadAvatar = <ThrowOnError extends boolean = false>(options: Opti
     ...options,
     headers: {
         'Content-Type': null,
+        ...options.headers
+    }
+});
+
+/**
+ * Change Password
+ */
+export const changePassword = <ThrowOnError extends boolean = false>(options: Options<ChangePasswordData, ThrowOnError>): RequestResult<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError> => (options.client ?? client).post<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/users/{user_id}/password',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
         ...options.headers
     }
 });
@@ -341,11 +342,8 @@ export const createAttempt = <ThrowOnError extends boolean = false>(options: Opt
 
 /**
  * Get Attempt History
- *
- * Completed attempts, newest first. include_unfinished adds the attempts
- * that were started but not completed, so the profile can offer to continue them.
  */
-export const getAttemptHistory = <ThrowOnError extends boolean = false>(options?: Options<GetAttemptHistoryData, ThrowOnError>): RequestResult<GetAttemptHistoryResponses, GetAttemptHistoryErrors, ThrowOnError> => (options?.client ?? client).get<GetAttemptHistoryResponses, GetAttemptHistoryErrors, ThrowOnError>({
+export const getAttemptHistory = <ThrowOnError extends boolean = false>(options?: Options<GetAttemptHistoryData, ThrowOnError>): RequestResult<GetAttemptHistoryResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetAttemptHistoryResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/quiz-attempts/history',
     ...options
@@ -542,5 +540,14 @@ export const deleteContactMessage = <ThrowOnError extends boolean = false>(optio
 export const getContactMessage = <ThrowOnError extends boolean = false>(options: Options<GetContactMessageData, ThrowOnError>): RequestResult<GetContactMessageResponses, GetContactMessageErrors, ThrowOnError> => (options.client ?? client).get<GetContactMessageResponses, GetContactMessageErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/contact/{message_id}',
+    ...options
+});
+
+/**
+ * Get Admin Metrics
+ */
+export const getAdminMetrics = <ThrowOnError extends boolean = false>(options?: Options<GetAdminMetricsData, ThrowOnError>): RequestResult<GetAdminMetricsResponses, GetAdminMetricsErrors, ThrowOnError> => (options?.client ?? client).get<GetAdminMetricsResponses, GetAdminMetricsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/admin/metrics',
     ...options
 });
