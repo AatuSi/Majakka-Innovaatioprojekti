@@ -277,6 +277,10 @@ export type PublicQuizQuestionResponse = {
      */
     iala_light_id?: string | null;
     /**
+     * Answer Image Url
+     */
+    answer_image_url?: string | null;
+    /**
      * Position
      */
     position?: number;
@@ -353,11 +357,7 @@ export type QuizAttemptHistoryItem = {
     /**
      * Completed At
      */
-    completed_at?: string | null;
-    /**
-     * Last Activity At
-     */
-    last_activity_at: string;
+    completed_at: string;
     /**
      * Duration Seconds
      */
@@ -448,6 +448,10 @@ export type QuizQuestionCreate = {
      * Position
      */
     position?: number;
+    /**
+     * Answer Image Url
+     */
+    answer_image_url?: string | null;
     /**
      * Options
      */
@@ -561,6 +565,10 @@ export type QuizQuestionResponse = {
      */
     position?: number;
     /**
+     * Answer Image Url
+     */
+    answer_image_url?: string | null;
+    /**
      * Id
      */
     id: string;
@@ -606,6 +614,10 @@ export type QuizQuestionUpdate = {
      * Position
      */
     position?: number | null;
+    /**
+     * Answer Image Url
+     */
+    answer_image_url?: string | null;
 };
 
 /**
@@ -756,11 +768,6 @@ export type UserCreate = {
      */
     username: string;
     /**
-     * Password
-     */
-    password: string;
-    role?: UserRole | null;
-    /**
      * First Name
      */
     first_name?: string | null;
@@ -772,6 +779,11 @@ export type UserCreate = {
      * Email
      */
     email?: string | null;
+    /**
+     * Password
+     */
+    password: string;
+    role?: UserRole | null;
 };
 
 /**
@@ -783,15 +795,6 @@ export type UserResponse = {
      */
     username: string;
     /**
-     * Id
-     */
-    id: string;
-    role: UserRole;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
      * First Name
      */
     first_name?: string | null;
@@ -803,6 +806,15 @@ export type UserResponse = {
      * Email
      */
     email?: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    role: UserRole;
+    /**
+     * Created At
+     */
+    created_at: string;
     /**
      * Avatar Icon
      */
@@ -816,7 +828,7 @@ export type UserResponse = {
 /**
  * UserRole
  */
-export type UserRole = 'admin' | 'user';
+export type UserRole = 'admin' | 'teacher' | 'user';
 
 /**
  * UserSummary
@@ -826,6 +838,18 @@ export type UserSummary = {
      * Username
      */
     username: string;
+    /**
+     * First Name
+     */
+    first_name?: string | null;
+    /**
+     * Last Name
+     */
+    last_name?: string | null;
+    /**
+     * Email
+     */
+    email?: string | null;
     /**
      * Id
      */
@@ -985,6 +1009,22 @@ export type CreateUserResponses = {
 
 export type CreateUserResponse = CreateUserResponses[keyof CreateUserResponses];
 
+export type GetMeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/users/me';
+};
+
+export type GetMeResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserResponse;
+};
+
+export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
+
 export type DeleteUserData = {
     body?: never;
     path: {
@@ -1075,36 +1115,6 @@ export type UpdateUserResponses = {
 
 export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];
 
-export type ChangePasswordData = {
-    body: PasswordChange;
-    path: {
-        /**
-         * User Id
-         */
-        user_id: string;
-    };
-    query?: never;
-    url: '/users/{user_id}/password';
-};
-
-export type ChangePasswordErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ChangePasswordError = ChangePasswordErrors[keyof ChangePasswordErrors];
-
-export type ChangePasswordResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
-
 export type DeleteAvatarData = {
     body?: never;
     path: {
@@ -1149,10 +1159,6 @@ export type GetAvatarData = {
 
 export type GetAvatarErrors = {
     /**
-     * Not Found
-     */
-    404: unknown;
-    /**
      * Validation Error
      */
     422: HttpValidationError;
@@ -1196,6 +1202,36 @@ export type UploadAvatarResponses = {
 };
 
 export type UploadAvatarResponse = UploadAvatarResponses[keyof UploadAvatarResponses];
+
+export type ChangePasswordData = {
+    body: PasswordChange;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/users/{user_id}/password';
+};
+
+export type ChangePasswordErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChangePasswordError = ChangePasswordErrors[keyof ChangePasswordErrors];
+
+export type ChangePasswordResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
 
 export type ListPublicQuizzesData = {
     body?: never;
@@ -1758,23 +1794,9 @@ export type CreateAttemptResponse = CreateAttemptResponses[keyof CreateAttemptRe
 export type GetAttemptHistoryData = {
     body?: never;
     path?: never;
-    query?: {
-        /**
-         * Include Unfinished
-         */
-        include_unfinished?: boolean;
-    };
+    query?: never;
     url: '/quiz-attempts/history';
 };
-
-export type GetAttemptHistoryErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type GetAttemptHistoryError = GetAttemptHistoryErrors[keyof GetAttemptHistoryErrors];
 
 export type GetAttemptHistoryResponses = {
     /**
@@ -2302,3 +2324,35 @@ export type GetContactMessageResponses = {
 };
 
 export type GetContactMessageResponse = GetContactMessageResponses[keyof GetContactMessageResponses];
+
+export type GetAdminMetricsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Start Date
+         */
+        start_date?: string | null;
+        /**
+         * End Date
+         */
+        end_date?: string | null;
+    };
+    url: '/admin/metrics';
+};
+
+export type GetAdminMetricsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetAdminMetricsError = GetAdminMetricsErrors[keyof GetAdminMetricsErrors];
+
+export type GetAdminMetricsResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
