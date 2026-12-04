@@ -663,6 +663,18 @@ BEGIN
         (question_id, 'Oc', FALSE, 3),
         (question_id, 'LFI', FALSE, 4);
 
+    -- The light of each question in IALA-tietovisa 2, shown with the explanation after answering.
+    -- Needs the light_code column from the IALA-quiz-lights branch.
+    UPDATE quiz_questions SET light_code = 'V V'    WHERE quiz_id = iala_quiz_id AND position = 1;
+    UPDATE quiz_questions SET light_code = 'Pv(9)'  WHERE quiz_id = iala_quiz_id AND position = 2;
+    UPDATE quiz_questions SET light_code = 'Pv'     WHERE quiz_id = iala_quiz_id AND position = 3;
+    UPDATE quiz_questions SET light_code = 'Pv(9)'  WHERE quiz_id = iala_quiz_id AND position = 4;
+    UPDATE quiz_questions SET light_code = 'Mo(A)'  WHERE quiz_id = iala_quiz_id AND position = 5;
+    UPDATE quiz_questions SET light_code = 'V(2)'   WHERE quiz_id = iala_quiz_id AND position = 6;
+    UPDATE quiz_questions SET light_code = 'V K'    WHERE quiz_id = iala_quiz_id AND position = 7;
+    UPDATE quiz_questions SET light_code = 'V(2+1)' WHERE quiz_id = iala_quiz_id AND position = 8;
+    UPDATE quiz_questions SET light_code = 'T'      WHERE quiz_id = iala_quiz_id AND position = 10;
+
     INSERT INTO quizzes (name)
     VALUES ('COLREG-tietovisa 2')
     RETURNING id INTO colreg_quiz_id;
