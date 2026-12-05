@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo, useRef, type SubmitEvent } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { useState, useEffect, useMemo, useRef  } from 'react'
+import type {SubmitEvent} from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faDatabase,
@@ -20,23 +20,39 @@ import {
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import ToastContainer from '../../components/Toast'
 import { getApiErrorMessage } from '../../api/errors'
-import { getAccessToken } from '../../api/config'
-import { logoutUser } from '../../components/authUserStore'
-import { listUsers, updateUser } from '../../client'
+import type { ApiErrorMessages } from '../../api/errors'
+import {
+  createIalaLight,
+  createQuiz,
+  createOption,
+  createQuestion,
+  deleteAttempt,
+  deleteIalaLight,
+  deleteOption,
+  deleteQuestion,
+  deleteQuiz,
+  deleteUser,
+  getQuiz,
+  updateIalaLight,
+  updateOption,
+  updateQuestion,
+  updateQuiz,
+  updateUser,
+} from '../../client'
+import type {
+  IalaLightResponse,
+  QuizQuestionResponse,
+  QuizResponse,
+  UserRole,
+  UserSummary,
+} from '../../client'
+import { correctCount, questionCount, useAdminData } from './useAdminData'
+import { useCountUp } from './CountUp'
 
 type TableTab = 'users' | 'iala_lights' | 'quizzes' | 'quiz_attempts'
-type UserRole = 'admin' | 'teacher' | 'user'
-
-const normalizeUserRole = (role: unknown): UserRole => {
-  if (role === 'admin' || role === 'teacher' || role === 'user') {
-    return role
-  }
-  return 'user'
-}
-
 const formatUserRole = (role: UserRole): string => {
   if (role === 'admin') return 'Ylläpitäjä'
-  if (role === 'teacher') return 'Opettaja'
+  else if (role === 'teacher') return 'Opettaja'
   return 'Opiskelija'
 }
 
@@ -44,7 +60,7 @@ const getUserRoleBadgeClass = (role: UserRole): string => {
   if (role === 'admin') {
     return 'border border-[#315B4A]/30 bg-[#8FE3B5]/15 text-[#8FE3B5]'
   }
-  if (role === 'teacher') {
+  else if (role === 'teacher') {
     return 'border border-[#4A3C6B] bg-[#352B50] text-[#B99AFF]'
   }
   return 'border border-[#2D527A] bg-[#203A5C] text-[#6EB6FF]'
@@ -58,16 +74,6 @@ interface ToastMessage {
   duration: number
 }
 
-interface UserRow {
-  id: string
-  username: string
-  first_name?: string | null
-  last_name?: string | null
-  email?: string | null
-  role: UserRole
-  created_at: string
-}
-
 interface EditUserForm {
   id: string
   username: string
@@ -77,16 +83,6 @@ interface EditUserForm {
   role: UserRole
 }
 
-interface IalaLightRow {
-  id: string
-  name: string
-  category: string
-  rhythm: string
-  description: string | null
-  config: Record<string, unknown>
-  created_at: string
-}
-
 interface LightForm {
   id?: string
   name: string
@@ -94,54 +90,6 @@ interface LightForm {
   rhythm: string
   description: string
   configText: string
-}
-
-interface QuizOptionApi {
-  id: string
-  question_id?: string
-  option_text: string | null
-  is_correct: boolean
-  position: number
-  iala_light_id?: string | null
-}
-
-interface QuizQuestionApi {
-  id: string
-  quiz_id?: string
-  question_text: string | null
-  explanation?: string | null
-  hint?: string | null
-  position: number
-  iala_light_id?: string | null
-  options?: QuizOptionApi[]
-}
-
-interface QuizRow {
-  id: string
-  name: string | null
-  created_at: string
-  questions?: QuizQuestionApi[]
-}
-
-interface QuizResponseApi {
-  id: string
-  attempt_id?: string
-  question_id: string
-  selected_option_id: string
-}
-
-interface QuizAttemptRow {
-  id: string
-  user_id?: string | null
-  quiz_id?: string | null
-  username?: string | null
-  quiz_name?: string | null
-  score?: number | null
-  max_score?: number | null
-  passed?: boolean | null
-  completed_at?: string | null
-  created_at?: string | null
-  responses?: QuizResponseApi[]
 }
 
 interface QuizOptionForm {
@@ -193,69 +141,35 @@ const formatTimestamp = (iso?: string | null): string => {
   })
 }
 
-const extractHttpErrorDetail = async (
-  res: Response,
-  fallback: string,
-): Promise<string> => {
-  try {
-    const data = (await res.clone().json()) as {
-      detail?: unknown
-      message?: unknown
-    }
-    if (typeof data.detail === 'string' && data.detail.trim()) {
-      return `${fallback} (${res.status}): ${data.detail}`
-    }
-    if (Array.isArray(data.detail) && data.detail.length > 0) {
-      const first = data.detail[0] as { msg?: string; loc?: unknown[] }
-      const locStr = Array.isArray(first?.loc) ? first.loc.join('.') : ''
-      const msgStr = first?.msg ?? JSON.stringify(data.detail)
-      return `${fallback} (${res.status}): ${locStr ? `${locStr} – ` : ''}${msgStr}`
-    }
-    if (typeof data.message === 'string' && data.message.trim()) {
-      return `${fallback} (${res.status}): ${data.message}`
-    }
-  } catch {
-    try {
-      const text = await res.text()
-      if (text.trim()) {
-        return `${fallback} (${res.status}): ${text.trim()}`
-      }
-    } catch {}
+type DeleteEndpoint = 'users' | 'iala-lights' | 'quizzes' | 'quiz-attempts'
+
+/** "<action>: <Finnish reason>" for a failed SDK call. */
+const describeFailure = (
+  action: string,
+  failure: unknown,
+  messages?: ApiErrorMessages,
+): string => `${action}: ${getApiErrorMessage(failure, messages)}`
+
+/** Throws a described error when an SDK call failed, else returns its data. */
+function requireData<T>(
+  result: { data?: T; error?: unknown },
+  action: string,
+): T {
+  if (result.error !== undefined || result.data === undefined) {
+    throw new Error(describeFailure(action, result))
   }
-  return `${fallback} (${res.status})`
+  return result.data
 }
 
-function useQuickCountUp(
-  endValue: number,
-  duration: number = 700,
-  startPercentage: number = 0.8,
-) {
-  const [count, setCount] = useState(endValue * startPercentage)
-
-  useEffect(() => {
-    const startValue = endValue * startPercentage
-    let startTime: number | null = null
-    let animationFrameId: number
-
-    const updateCount = (timestamp: number) => {
-      if (!startTime) startTime = timestamp
-      const progress = Math.min((timestamp - startTime) / duration, 1)
-
-      const easeOutQuad = 1 - (1 - progress) * (1 - progress)
-      const current = startValue + (endValue - startValue) * easeOutQuad
-      setCount(current)
-
-      if (progress < 1) {
-        animationFrameId = requestAnimationFrame(updateCount)
-      }
-    }
-
-    animationFrameId = requestAnimationFrame(updateCount)
-
-    return () => cancelAnimationFrame(animationFrameId)
-  }, [endValue, duration, startPercentage])
-
-  return count
+/** Like requireData for calls without a body, e.g. deletes (204). */
+function requireOk(
+  result: { error?: unknown; response?: Response },
+  action: string,
+  { allowNotFound = false } = {},
+): void {
+  if (result.error === undefined) return
+  if (allowNotFound && result.response?.status === 404) return
+  throw new Error(describeFailure(action, result))
 }
 
 function AnimatedTableCard({
@@ -275,7 +189,7 @@ function AnimatedTableCard({
   isLoading: boolean
   onSelect: () => void
 }) {
-  const animatedCount = useQuickCountUp(card.count, 700, 0.3)
+  const animatedCount = useCountUp(card.count)
 
   return (
     <button
@@ -319,20 +233,12 @@ function AnimatedTableCard({
 }
 
 export default function AdminDatabase() {
-  const navigate = useNavigate()
-  const hasLoadedTables = useRef(false)
   const quizScrollBodyRef = useRef<HTMLDivElement | null>(null)
   const shouldScrollToNewQuestion = useRef(false)
 
   const [activeTable, setActiveTable] = useState<TableTab>('users')
   const [searchQuery, setSearchQuery] = useState('')
   const [subFilter, setSubFilter] = useState<string>('all')
-  const [isLoading, setIsLoading] = useState(true)
-
-  const [users, setUsers] = useState<UserRow[]>([])
-  const [ialaLights, setIalaLights] = useState<IalaLightRow[]>([])
-  const [quizzes, setQuizzes] = useState<QuizRow[]>([])
-  const [quizAttempts, setQuizAttempts] = useState<QuizAttemptRow[]>([])
 
   const [editingUser, setEditingUser] = useState<EditUserForm | null>(null)
   const [isSavingUser, setIsSavingUser] = useState(false)
@@ -367,184 +273,28 @@ export default function AdminDatabase() {
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }
 
-  const getAuthHeaders = () => {
-    const token = getAccessToken()
-    return {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    }
-  }
+  const {
+    users,
+    quizzes,
+    attempts: quizAttempts,
+    ialaLights,
+    isInitialLoading,
+    isRefreshing,
+    refresh,
+    updateData,
+  } = useAdminData({ includeIalaLights: true, onError: (msg) => addToast(msg) })
+  const isLoading = isInitialLoading || isRefreshing
 
-  const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
-
-  const enrichQuizzesWithQuestions = async (
-    rawQuizzes: QuizRow[],
-    headers: Record<string, string>,
-  ): Promise<QuizRow[]> => {
-    return Promise.all(
-      rawQuizzes.map(async (quiz) => {
-        const hasFullOptions =
-          Array.isArray(quiz.questions) &&
-          quiz.questions.every((q) => Array.isArray(q.options))
-
-        if (hasFullOptions) {
-          return quiz
-        }
-
-        try {
-          const detailRes = await fetch(`${baseUrl}/quizzes/${quiz.id}`, {
-            headers,
-          })
-          if (detailRes.ok) {
-            const detail = (await detailRes.json()) as QuizRow
-            if (Array.isArray(detail.questions)) {
-              const questionsWithOptions = await Promise.all(
-                detail.questions.map(async (q) => {
-                  if (Array.isArray(q.options)) return q
-                  try {
-                    const optRes = await fetch(
-                      `${baseUrl}/quiz-questions/${q.id}/options`,
-                      {
-                        headers,
-                      },
-                    )
-                    if (optRes.ok) {
-                      const opts = (await optRes.json()) as QuizOptionApi[]
-                      return { ...q, options: Array.isArray(opts) ? opts : [] }
-                    }
-                  } catch {}
-                  return q
-                }),
-              )
-              return { ...quiz, ...detail, questions: questionsWithOptions }
-            }
-          }
-
-          const qRes = await fetch(`${baseUrl}/quizzes/${quiz.id}/questions`, {
-            headers,
-          })
-          if (qRes.ok) {
-            const qs = (await qRes.json()) as QuizQuestionApi[]
-            const questionsWithOptions = await Promise.all(
-              (Array.isArray(qs) ? qs : []).map(async (q) => {
-                if (Array.isArray(q.options)) return q
-                try {
-                  const optRes = await fetch(
-                    `${baseUrl}/quiz-questions/${q.id}/options`,
-                    {
-                      headers,
-                    },
-                  )
-                  if (optRes.ok) {
-                    const opts = (await optRes.json()) as QuizOptionApi[]
-                    return { ...q, options: Array.isArray(opts) ? opts : [] }
-                  }
-                } catch {}
-                return q
-              }),
-            )
-            return { ...quiz, questions: questionsWithOptions }
-          }
-        } catch {}
-        return quiz
-      }),
-    )
-  }
-
-  const enrichAttemptsWithResponses = async (
-    rawAttempts: QuizAttemptRow[],
-    headers: Record<string, string>,
-  ): Promise<QuizAttemptRow[]> => {
-    return Promise.all(
-      rawAttempts.map(async (attempt) => {
-        if (Array.isArray(attempt.responses)) {
-          return attempt
-        }
-        try {
-          const res = await fetch(
-            `${baseUrl}/quiz-attempts/${attempt.id}/responses`,
-            {
-              headers,
-            },
-          )
-          if (res.ok) {
-            const responses = (await res.json()) as QuizResponseApi[]
-            return {
-              ...attempt,
-              responses: Array.isArray(responses) ? responses : [],
-            }
-          }
-        } catch {}
-        return attempt
-      }),
-    )
-  }
-
-  const fetchAllTables = async () => {
-    setIsLoading(true)
-    const headers = getAuthHeaders()
-
-    try {
-      const [usersResult, lightsRes, quizzesRes, attemptsRes] =
-        await Promise.all([
-          listUsers().catch(() => null),
-          fetch(`${baseUrl}/iala-lights`, { headers }).catch(() => null),
-          fetch(`${baseUrl}/quizzes`, { headers }).catch(() => null),
-          fetch(`${baseUrl}/quiz-attempts`, { headers }).catch(() => null),
-        ])
-
-      if (usersResult?.data && Array.isArray(usersResult.data)) {
-        setUsers(
-          usersResult.data.map((u) => ({
-            ...(u as UserRow),
-            role: normalizeUserRole((u as { role?: unknown }).role),
-          })),
-        )
-      }
-
-      if (lightsRes?.ok) {
-        const data = await lightsRes.json()
-        setIalaLights(Array.isArray(data) ? data : [])
-      }
-
-      if (quizzesRes?.ok) {
-        const data = await quizzesRes.json()
-        const list = Array.isArray(data) ? (data as QuizRow[]) : []
-        const enriched = await enrichQuizzesWithQuestions(list, headers)
-        setQuizzes(enriched)
-      }
-
-      if (attemptsRes?.ok) {
-        const data = await attemptsRes.json()
-        const list = Array.isArray(data) ? (data as QuizAttemptRow[]) : []
-        const enrichedAttemptsList = await enrichAttemptsWithResponses(
-          list,
-          headers,
-        )
-        setQuizAttempts(enrichedAttemptsList)
-      }
-
-      const any401 =
-        usersResult?.response?.status === 401 ||
-        [lightsRes, quizzesRes, attemptsRes].some((r) => r && r.status === 401)
-
-      if (any401) {
-        addToast('Istunto on vanhentunut (401). Kirjaudu uudelleen sisään.')
-        logoutUser()
-        void navigate({ to: '/login' })
-      }
-    } catch (err) {
-      addToast(getApiErrorMessage(err))
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    if (hasLoadedTables.current) return
-    hasLoadedTables.current = true
-    void fetchAllTables()
-  }, [])
+  // Saves are applied to the loaded lists directly, so no reload is needed.
+  const setUsers = (update: (prev: UserSummary[]) => UserSummary[]) =>
+    updateData((data) => ({ ...data, users: update(data.users) }))
+  const setIalaLights = (update: (prev: IalaLightResponse[]) => IalaLightResponse[]) =>
+    updateData((data) => ({ ...data, ialaLights: update(data.ialaLights) }))
+  const setQuizzes = (update: (prev: QuizResponse[]) => QuizResponse[]) =>
+    updateData((data) => ({ ...data, quizzes: update(data.quizzes) }))
+  const setQuizAttempts = (
+    update: (prev: typeof quizAttempts) => typeof quizAttempts,
+  ) => updateData((data) => ({ ...data, attempts: update(data.attempts) }))
 
   useEffect(() => {
     if (!shouldScrollToNewQuestion.current) return
@@ -567,7 +317,7 @@ export default function AdminDatabase() {
   }
 
   const usersById = useMemo(() => {
-    const map = new Map<string, UserRow>()
+    const map = new Map<string, UserSummary>()
     for (const u of users) {
       if (u.id) map.set(u.id, u)
     }
@@ -575,23 +325,9 @@ export default function AdminDatabase() {
   }, [users])
 
   const quizzesById = useMemo(() => {
-    const map = new Map<string, QuizRow>()
+    const map = new Map<string, QuizResponse>()
     for (const q of quizzes) {
       if (q.id) map.set(q.id, q)
-    }
-    return map
-  }, [quizzes])
-
-  const optionsCorrectnessById = useMemo(() => {
-    const map = new Map<string, boolean>()
-    for (const quiz of quizzes) {
-      for (const question of quiz.questions ?? []) {
-        for (const option of question.options ?? []) {
-          if (option.id) {
-            map.set(option.id, Boolean(option.is_correct))
-          }
-        }
-      }
     }
     return map
   }, [quizzes])
@@ -599,7 +335,6 @@ export default function AdminDatabase() {
   const attemptsCountByQuizId = useMemo(() => {
     const counts = new Map<string, number>()
     for (const attempt of quizAttempts) {
-      if (!attempt.quiz_id) continue
       counts.set(attempt.quiz_id, (counts.get(attempt.quiz_id) ?? 0) + 1)
     }
     return counts
@@ -607,71 +342,29 @@ export default function AdminDatabase() {
 
   const enrichedAttempts = useMemo(() => {
     return quizAttempts.map((attempt) => {
-      const matchedUser = attempt.user_id
-        ? usersById.get(attempt.user_id)
-        : undefined
-      const matchedQuiz = attempt.quiz_id
-        ? quizzesById.get(attempt.quiz_id)
-        : undefined
+      const matchedUser = usersById.get(attempt.user_id)
+      const matchedQuiz = quizzesById.get(attempt.quiz_id)
 
-      const userRole: UserRole | null = matchedUser
-        ? normalizeUserRole(matchedUser.role)
-        : attempt.user_id
-          ? 'user'
-          : null
+      const userRole: UserRole = matchedUser?.role ?? 'user'
+      const userRoleLabel = formatUserRole(userRole)
 
-      const userRoleLabel = userRole ? formatUserRole(userRole) : null
-
+      const fullName = [matchedUser?.first_name, matchedUser?.last_name]
+        .filter(Boolean)
+        .join(' ')
       const userLabel =
-        matchedUser?.username ||
-        attempt.username ||
-        [matchedUser?.first_name, matchedUser?.last_name]
-          .filter(Boolean)
-          .join(' ') ||
-        matchedUser?.email ||
-        (attempt.user_id
-          ? `Käyttäjä (${attempt.user_id.slice(0, 8)}...)`
-          : 'Tuntematon käyttäjä')
-
-      const userSubLabel =
-        [matchedUser?.first_name, matchedUser?.last_name]
-          .filter(Boolean)
-          .join(' ') ||
-        matchedUser?.email ||
-        null
+        matchedUser?.username || `Käyttäjä (${attempt.user_id.slice(0, 8)}...)`
+      const userSubLabel = fullName || matchedUser?.email || null
 
       const quizLabel =
-        matchedQuiz?.name ||
-        attempt.quiz_name ||
-        (attempt.quiz_id
-          ? `Testi (${attempt.quiz_id.slice(0, 8)}...)`
-          : 'Nimetön testi')
+        matchedQuiz?.name || `Testi (${attempt.quiz_id.slice(0, 8)}...)`
 
-      const timestamp = attempt.completed_at || attempt.created_at || ''
+      const timestamp = attempt.completed_at || attempt.created_at
 
-      const responses = Array.isArray(attempt.responses)
-        ? attempt.responses
-        : []
-      const quizQuestionsCount = Array.isArray(matchedQuiz?.questions)
-        ? matchedQuiz.questions.length
-        : 0
-
-      let scoreDisplay = '—'
-      if (typeof attempt.score === 'number') {
-        scoreDisplay =
-          typeof attempt.max_score === 'number'
-            ? `${attempt.score} / ${attempt.max_score}`
-            : `${attempt.score}`
-      } else if (responses.length > 0 || quizQuestionsCount > 0) {
-        const correctCount = responses.reduce((acc, resp) => {
-          return optionsCorrectnessById.get(resp.selected_option_id) === true
-            ? acc + 1
-            : acc
-        }, 0)
-        const denominator =
-          quizQuestionsCount > 0 ? quizQuestionsCount : responses.length
-        scoreDisplay = `${correctCount} / ${denominator}`
-      }
+      const answered = attempt.responses?.length ?? 0
+      const qCount = questionCount(matchedQuiz)
+      const total = qCount > 0 ? qCount : answered
+      const scoreDisplay =
+        total > 0 ? `${correctCount(attempt)} / ${total}` : '—'
 
       return {
         ...attempt,
@@ -684,16 +377,16 @@ export default function AdminDatabase() {
         scoreDisplay,
       }
     })
-  }, [quizAttempts, usersById, quizzesById, optionsCorrectnessById])
+  }, [quizAttempts, usersById, quizzesById])
 
-  const openEditUserModal = (user: UserRow) => {
+  const openEditUserModal = (user: UserSummary) => {
     setEditingUser({
       id: user.id,
       username: user.username,
       first_name: user.first_name ?? '',
       last_name: user.last_name ?? '',
       email: user.email ?? '',
-      role: normalizeUserRole(user.role),
+      role: user.role,
     })
   }
 
@@ -720,32 +413,16 @@ export default function AdminDatabase() {
         },
       })
 
-      if (!result.response?.ok) {
-        throw result
+      if (result.error) {
+        addToast(getApiErrorMessage(result))
+        return
       }
 
-      const updatedFromApi = result.data as Partial<UserRow> | undefined
-      const resolvedRole = normalizeUserRole(
-        updatedFromApi?.role ?? editingUser.role,
-      )
+      const updated = result.data
+      setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)))
 
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === editingUser.id
-            ? {
-                ...u,
-                username: trimmedUsername,
-                ...(updatedFromApi ?? {}),
-                role: resolvedRole,
-              }
-            : u,
-        ),
-      )
-
-      addToast(`Käyttäjän ${trimmedUsername} tiedot päivitetty.`, 'success')
+      addToast(`Käyttäjän ${updated.username} tiedot päivitetty.`, 'success')
       setEditingUser(null)
-    } catch (err) {
-      addToast(getApiErrorMessage(err))
     } finally {
       setIsSavingUser(false)
     }
@@ -761,14 +438,14 @@ export default function AdminDatabase() {
     })
   }
 
-  const openEditLightModal = (light: IalaLightRow) => {
+  const openEditLightModal = (light: IalaLightResponse) => {
     setLightModalForm({
       id: light.id,
       name: light.name,
       category: light.category,
       rhythm: light.rhythm,
       description: light.description ?? '',
-      configText: JSON.stringify(light.config ?? {}, null, 2),
+      configText: JSON.stringify(light.config, null, 2),
     })
   }
 
@@ -813,72 +490,39 @@ export default function AdminDatabase() {
         config: parsedConfig,
       }
 
-      const url = isEditing
-        ? `${baseUrl}/iala-lights/${lightModalForm.id}`
-        : `${baseUrl}/iala-lights`
+      const lightId = lightModalForm.id
+      const result = lightId
+        ? await updateIalaLight({ path: { light_id: lightId }, body: payload })
+        : await createIalaLight({ body: payload })
 
-      const res = await fetch(url, {
-        method: isEditing ? 'PUT' : 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify(payload),
-      })
-
-      if (!res.ok) {
-        throw new Error(
-          await extractHttpErrorDetail(
-            res,
-            isEditing
-              ? 'Loiston päivitys epäonnistui'
-              : 'Loiston lisäys epäonnistui',
+      if (result.error) {
+        addToast(
+          describeFailure(
+            isEditing ? 'Loiston päivitys epäonnistui' : 'Loiston lisäys epäonnistui',
+            result,
+            { byStatus: { 409: `Loisto nimeltä "${trimmedName}" on jo olemassa.` } },
           ),
         )
+        return
       }
 
-      const saved = (await res
-        .json()
-        .catch(() => null)) as Partial<IalaLightRow> | null
-
-      if (isEditing && lightModalForm.id) {
-        setIalaLights((prev) =>
-          prev.map((item) =>
-            item.id === lightModalForm.id
-              ? {
-                  ...item,
-                  ...payload,
-                  ...(saved ?? {}),
-                }
-              : item,
-          ),
-        )
-        addToast(`IALA-loisto "${trimmedName}" päivitetty.`, 'success')
+      const saved = result.data
+      if (isEditing) {
+        setIalaLights((prev) => prev.map((item) => (item.id === saved.id ? saved : item)))
+        addToast(`IALA-loisto "${saved.name}" päivitetty.`, 'success')
       } else {
-        const newRow: IalaLightRow = {
-          id: saved?.id ?? `${Date.now()}`,
-          name: saved?.name ?? payload.name,
-          category: saved?.category ?? payload.category,
-          rhythm: saved?.rhythm ?? payload.rhythm,
-          description: saved?.description ?? payload.description,
-          config: saved?.config ?? payload.config,
-          created_at: saved?.created_at ?? new Date().toISOString(),
-        }
-        setIalaLights((prev) => [newRow, ...prev])
-        addToast(`IALA-loisto "${newRow.name}" lisätty.`, 'success')
+        setIalaLights((prev) => [saved, ...prev])
+        addToast(`IALA-loisto "${saved.name}" lisätty.`, 'success')
       }
 
       setLightModalForm(null)
-    } catch (err) {
-      const msg =
-        err instanceof Error && err.message
-          ? err.message
-          : getApiErrorMessage(err)
-      addToast(msg)
     } finally {
       setIsSavingLight(false)
     }
   }
 
   const mapQuestionsToForm = (
-    questions: QuizQuestionApi[] | undefined,
+    questions: QuizQuestionResponse[] | undefined,
   ): QuizQuestionForm[] => {
     if (!Array.isArray(questions)) return []
     return [...questions]
@@ -938,18 +582,11 @@ export default function AdminDatabase() {
     })
   }
 
-  const openEditQuizModal = async (quiz: QuizRow) => {
+  const openEditQuizModal = async (quiz: QuizResponse) => {
     setQuizModalError(null)
-    let detail: QuizRow = quiz
-    try {
-      const res = await fetch(`${baseUrl}/quizzes/${quiz.id}`, {
-        headers: getAuthHeaders(),
-      })
-      if (res.ok) {
-        const fullData = (await res.json()) as QuizRow
-        detail = { ...quiz, ...fullData }
-      }
-    } catch {}
+    // Reload so the form starts from the latest saved questions.
+    const result = await getQuiz({ path: { quiz_id: quiz.id } })
+    const detail = result.data ?? quiz
 
     setQuizModalForm({
       id: detail.id,
@@ -1006,7 +643,7 @@ export default function AdminDatabase() {
     setQuizModalForm((prev) => {
       if (!prev) return null
       const target = prev.questions[qIndex]
-      const removedOptIds = (target?.options ?? [])
+      const removedOptIds = target.options
         .map((o) => o.id)
         .filter((id): id is string => Boolean(id))
 
@@ -1015,7 +652,7 @@ export default function AdminDatabase() {
         questions: prev.questions
           .filter((_, idx) => idx !== qIndex)
           .map((q, idx) => ({ ...q, position: idx + 1 })),
-        deletedQuestionIds: target?.id
+        deletedQuestionIds: target.id
           ? [...prev.deletedQuestionIds, target.id]
           : prev.deletedQuestionIds,
         deletedOptionIds: [...prev.deletedOptionIds, ...removedOptIds],
@@ -1173,8 +810,8 @@ export default function AdminDatabase() {
           return
         }
       }
-      const correctCount = q.options.filter((opt) => opt.is_correct).length
-      if (correctCount !== 1) {
+      const correctOptions = q.options.filter((opt) => opt.is_correct).length
+      if (correctOptions !== 1) {
         reportQuizValidationError(
           `Kysymyksellä #${i + 1} täytyy olla täsmälleen yksi oikea vastaus.`,
         )
@@ -1186,8 +823,6 @@ export default function AdminDatabase() {
     setIsSavingQuiz(true)
 
     try {
-      const headers = getAuthHeaders()
-
       if (!isEditing) {
         const questionsPayload = quizModalForm.questions.map((q, qIdx) => {
           const normalizedOpts = enforceSingleCorrectOption(q.options)
@@ -1199,91 +834,45 @@ export default function AdminDatabase() {
             iala_light_id: q.iala_light_id.trim() || null,
             options: normalizedOpts.map((opt, oIdx) => ({
               option_text: opt.option_text.trim(),
-              is_correct: Boolean(opt.is_correct),
+              is_correct: opt.is_correct,
               position: Number.isFinite(opt.position) ? opt.position : oIdx + 1,
               iala_light_id: opt.iala_light_id.trim() || null,
             })),
           }
         })
 
-        const res = await fetch(`${baseUrl}/quizzes`, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            name: trimmedName,
-            ...(questionsPayload.length > 0
-              ? { questions: questionsPayload }
-              : {}),
-          }),
-        })
-
-        if (!res.ok) {
-          throw new Error(
-            await extractHttpErrorDetail(res, 'Tietovisan lisäys epäonnistui'),
-          )
-        }
-
-        const saved = (await res.json().catch(() => null)) as QuizRow | null
-        const newRow: QuizRow = {
-          id: saved?.id ?? `${Date.now()}`,
-          name: saved?.name ?? trimmedName,
-          created_at: saved?.created_at ?? new Date().toISOString(),
-          questions: saved?.questions ?? [],
-        }
-        setQuizzes((prev) => [newRow, ...prev])
-        addToast(`Tietovisa "${newRow.name}" lisätty.`, 'success')
+        const saved = requireData(
+          await createQuiz({ body: { name: trimmedName, questions: questionsPayload } }),
+          'Tietovisan lisäys epäonnistui',
+        )
+        setQuizzes((prev) => [saved, ...prev])
+        addToast(`Tietovisa "${saved.name ?? trimmedName}" lisätty.`, 'success')
         setQuizModalForm(null)
         return
       }
 
       const quizId = quizModalForm.id!
 
-      const quizUpdateRes = await fetch(`${baseUrl}/quizzes/${quizId}`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({ name: trimmedName }),
-      })
+      requireOk(
+        await updateQuiz({ path: { quiz_id: quizId }, body: { name: trimmedName } }),
+        'Tietovisan päivitys epäonnistui',
+      )
 
-      if (!quizUpdateRes.ok) {
-        throw new Error(
-          await extractHttpErrorDetail(
-            quizUpdateRes,
-            'Tietovisan päivitys epäonnistui',
-          ),
-        )
-      }
-
+      // Already gone (404) is fine: a deleted question takes its options along.
       for (const optId of quizModalForm.deletedOptionIds) {
-        const delOptRes = await fetch(
-          `${baseUrl}/quiz-question-options/${optId}`,
-          {
-            method: 'DELETE',
-            headers,
-          },
+        requireOk(
+          await deleteOption({ path: { option_id: optId } }),
+          'Vastausvaihtoehdon poisto epäonnistui',
+          { allowNotFound: true },
         )
-        if (!delOptRes.ok && delOptRes.status !== 404) {
-          throw new Error(
-            await extractHttpErrorDetail(
-              delOptRes,
-              'Vastausvaihtoehdon poisto epäonnistui',
-            ),
-          )
-        }
       }
 
       for (const qId of quizModalForm.deletedQuestionIds) {
-        const delQRes = await fetch(`${baseUrl}/quiz-questions/${qId}`, {
-          method: 'DELETE',
-          headers,
-        })
-        if (!delQRes.ok && delQRes.status !== 404) {
-          throw new Error(
-            await extractHttpErrorDetail(
-              delQRes,
-              'Kysymyksen poisto epäonnistui',
-            ),
-          )
-        }
+        requireOk(
+          await deleteQuestion({ path: { question_id: qId } }),
+          'Kysymyksen poisto epäonnistui',
+          { allowNotFound: true },
+        )
       }
 
       for (let qIdx = 0; qIdx < quizModalForm.questions.length; qIdx++) {
@@ -1296,112 +885,52 @@ export default function AdminDatabase() {
           position: Number.isFinite(q.position) ? q.position : qIdx + 1,
           iala_light_id: q.iala_light_id.trim() || null,
         }
+        const optionPayloads = normalizedOpts.map((opt, oIdx) => ({
+          option_text: opt.option_text.trim(),
+          is_correct: opt.is_correct,
+          position: Number.isFinite(opt.position) ? opt.position : oIdx + 1,
+          iala_light_id: opt.iala_light_id.trim() || null,
+        }))
 
         if (!q.id) {
-          const createQRes = await fetch(
-            `${baseUrl}/quizzes/${quizId}/questions`,
-            {
-              method: 'POST',
-              headers,
-              body: JSON.stringify({
-                ...qPayload,
-                options: normalizedOpts.map((opt, oIdx) => ({
-                  option_text: opt.option_text.trim(),
-                  is_correct: Boolean(opt.is_correct),
-                  position: Number.isFinite(opt.position)
-                    ? opt.position
-                    : oIdx + 1,
-                  iala_light_id: opt.iala_light_id.trim() || null,
-                })),
-              }),
-            },
+          requireOk(
+            await createQuestion({
+              path: { quiz_id: quizId },
+              body: { ...qPayload, options: optionPayloads },
+            }),
+            'Kysymyksen lisäys epäonnistui',
           )
-          if (!createQRes.ok) {
-            throw new Error(
-              await extractHttpErrorDetail(
-                createQRes,
-                'Kysymyksen lisäys epäonnistui',
-              ),
-            )
-          }
-        } else {
-          const updQRes = await fetch(`${baseUrl}/quiz-questions/${q.id}`, {
-            method: 'PUT',
-            headers,
-            body: JSON.stringify(qPayload),
-          })
-          if (!updQRes.ok) {
-            throw new Error(
-              await extractHttpErrorDetail(
-                updQRes,
-                'Kysymyksen päivitys epäonnistui',
-              ),
-            )
-          }
+          continue
+        }
 
-          for (let oIdx = 0; oIdx < normalizedOpts.length; oIdx++) {
-            const opt = normalizedOpts[oIdx]
-            const optPayload = {
-              option_text: opt.option_text.trim(),
-              is_correct: Boolean(opt.is_correct),
-              position: Number.isFinite(opt.position) ? opt.position : oIdx + 1,
-              iala_light_id: opt.iala_light_id.trim() || null,
-            }
+        requireOk(
+          await updateQuestion({ path: { question_id: q.id }, body: qPayload }),
+          'Kysymyksen päivitys epäonnistui',
+        )
 
-            if (!opt.id) {
-              const createOptRes = await fetch(
-                `${baseUrl}/quiz-questions/${q.id}/options`,
-                {
-                  method: 'POST',
-                  headers,
-                  body: JSON.stringify(optPayload),
-                },
-              )
-              if (!createOptRes.ok) {
-                throw new Error(
-                  await extractHttpErrorDetail(
-                    createOptRes,
-                    'Vastausvaihtoehdon lisäys epäonnistui',
-                  ),
-                )
-              }
-            } else {
-              const updOptRes = await fetch(
-                `${baseUrl}/quiz-question-options/${opt.id}`,
-                {
-                  method: 'PUT',
-                  headers,
-                  body: JSON.stringify(optPayload),
-                },
-              )
-              if (!updOptRes.ok) {
-                throw new Error(
-                  await extractHttpErrorDetail(
-                    updOptRes,
-                    'Vastausvaihtoehdon päivitys epäonnistui',
-                  ),
-                )
-              }
-            }
+        for (let oIdx = 0; oIdx < normalizedOpts.length; oIdx++) {
+          const optId = normalizedOpts[oIdx].id
+          const optPayload = optionPayloads[oIdx]
+
+          if (optId) {
+            requireOk(
+              await updateOption({ path: { option_id: optId }, body: optPayload }),
+              'Vastausvaihtoehdon päivitys epäonnistui',
+            )
+          } else {
+            requireOk(
+              await createOption({ path: { question_id: q.id }, body: optPayload }),
+              'Vastausvaihtoehdon lisäys epäonnistui',
+            )
           }
         }
       }
 
-      const refreshedQuizRes = await fetch(`${baseUrl}/quizzes/${quizId}`, {
-        headers,
-      })
-      const refreshedQuiz = refreshedQuizRes.ok
-        ? ((await refreshedQuizRes.json()) as QuizRow)
-        : null
-
+      const refreshed = await getQuiz({ path: { quiz_id: quizId } })
       setQuizzes((prev) =>
         prev.map((item) =>
           item.id === quizId
-            ? {
-                ...item,
-                name: trimmedName,
-                ...(refreshedQuiz ?? {}),
-              }
+            ? (refreshed.data ?? { ...item, name: trimmedName })
             : item,
         ),
       )
@@ -1409,10 +938,7 @@ export default function AdminDatabase() {
       addToast(`Tietovisa "${trimmedName}" päivitetty.`, 'success')
       setQuizModalForm(null)
     } catch (err) {
-      const msg =
-        err instanceof Error && err.message
-          ? err.message
-          : getApiErrorMessage(err)
+      const msg = err instanceof Error ? err.message : getApiErrorMessage(err)
       setQuizModalError(msg)
       addToast(msg)
     } finally {
@@ -1420,40 +946,48 @@ export default function AdminDatabase() {
     }
   }
 
+  const deleteRecord = (endpoint: DeleteEndpoint, id: string) => {
+    switch (endpoint) {
+      case 'users':
+        return deleteUser({ path: { user_id: id } })
+      case 'iala-lights':
+        return deleteIalaLight({ path: { light_id: id } })
+      case 'quizzes':
+        return deleteQuiz({ path: { quiz_id: id } })
+      case 'quiz-attempts':
+        return deleteAttempt({ path: { attempt_id: id } })
+    }
+  }
+
   const handleDeleteRecord = async (
-    endpoint: string,
+    endpoint: DeleteEndpoint,
     id: string,
     label: string,
   ) => {
     if (!window.confirm(`Haluatko varmasti poistaa tietueen "${label}"?`))
       return
 
-    try {
-      const res = await fetch(`${baseUrl}/${endpoint}/${id}`, {
-        method: 'DELETE',
-        headers: getAuthHeaders(),
-      })
-
-      if (!res.ok) {
-        throw new Error(`Poisto epäonnistui (${res.status})`)
-      }
-
-      if (endpoint === 'users')
-        setUsers((prev) => prev.filter((item) => item.id !== id))
-      if (endpoint === 'iala-lights')
-        setIalaLights((prev) => prev.filter((item) => item.id !== id))
-      if (endpoint === 'quizzes') {
-        setQuizzes((prev) => prev.filter((item) => item.id !== id))
-        setQuizAttempts((prev) => prev.filter((item) => item.quiz_id !== id))
-      }
-      if (endpoint === 'quiz-attempts') {
-        setQuizAttempts((prev) => prev.filter((item) => item.id !== id))
-      }
-
-      addToast(`Tietue "${label}" poistettu.`, 'success')
-    } catch (err) {
-      addToast(getApiErrorMessage(err))
+    const result = await deleteRecord(endpoint, id)
+    if (result.error) {
+      addToast(describeFailure('Poisto epäonnistui', result))
+      return
     }
+
+    if (endpoint === 'users') {
+      setUsers((prev) => prev.filter((item) => item.id !== id))
+      setQuizAttempts((prev) => prev.filter((item) => item.user_id !== id))
+    }
+    if (endpoint === 'iala-lights')
+      setIalaLights((prev) => prev.filter((item) => item.id !== id))
+    if (endpoint === 'quizzes') {
+      setQuizzes((prev) => prev.filter((item) => item.id !== id))
+      setQuizAttempts((prev) => prev.filter((item) => item.quiz_id !== id))
+    }
+    if (endpoint === 'quiz-attempts') {
+      setQuizAttempts((prev) => prev.filter((item) => item.id !== id))
+    }
+
+    addToast(`Tietue "${label}" poistettu.`, 'success')
   }
 
   const lightCategories = useMemo(() => {
@@ -1514,9 +1048,9 @@ export default function AdminDatabase() {
       const matchesSearch =
         a.userLabel.toLowerCase().includes(q) ||
         (a.userSubLabel ?? '').toLowerCase().includes(q) ||
-        (a.userRoleLabel ?? '').toLowerCase().includes(q) ||
+        a.userRoleLabel.toLowerCase().includes(q) ||
         a.quizLabel.toLowerCase().includes(q) ||
-        (a.user_id ?? '').toLowerCase().includes(q)
+        a.user_id.toLowerCase().includes(q)
       return matchesQuiz && matchesSearch
     })
   }, [enrichedAttempts, subFilter, searchQuery])
@@ -1580,7 +1114,7 @@ export default function AdminDatabase() {
 
         <button
           type="button"
-          onClick={() => void fetchAllTables()}
+          onClick={() => void refresh()}
           disabled={isLoading}
           className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-[#2A374B] bg-[#1E2839] px-4 py-2 text-xs font-medium text-white transition hover:border-[#1d90f4] disabled:opacity-50"
         >
@@ -1917,9 +1451,7 @@ export default function AdminDatabase() {
                       </tr>
                     ) : (
                       filteredQuizzes.map((quiz) => {
-                        const questionCount = Array.isArray(quiz.questions)
-                          ? quiz.questions.length
-                          : 0
+                        const quizQuestionCount = questionCount(quiz)
                         const attemptCount =
                           attemptsCountByQuizId.get(quiz.id) ?? 0
                         return (
@@ -1931,7 +1463,7 @@ export default function AdminDatabase() {
                               {quiz.name || 'Nimetön tietovisa'}
                             </td>
                             <td className="px-4 py-3 text-[#38bdf8]">
-                              {questionCount.toLocaleString('fi-FI')}
+                              {quizQuestionCount.toLocaleString('fi-FI')}
                             </td>
                             <td className="px-4 py-3 text-slate-200">
                               {attemptCount.toLocaleString('fi-FI')}
@@ -2011,7 +1543,7 @@ export default function AdminDatabase() {
                             </div>
                           </td>
                           <td className="px-4 py-3">
-                            {attempt.userRole && attempt.userRoleLabel ? (
+                            {attempt.userRoleLabel ? (
                               <span
                                 className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold ${getUserRoleBadgeClass(attempt.userRole)}`}
                               >
@@ -2637,7 +2169,7 @@ export default function AdminDatabase() {
                     onChange={(e) =>
                       setEditingUser((prev) =>
                         prev
-                          ? { ...prev, role: normalizeUserRole(e.target.value) }
+                          ? { ...prev, role: e.target.value as UserRole }
                           : null,
                       )
                     }
