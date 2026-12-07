@@ -12,9 +12,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import ToastContainer from '../../components/Toast'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import { getApiErrorMessage } from '../../api/errors'
-import { getAccessToken } from '../../api/config'
-import { listUsers } from '../../client'
+import { attemptAccuracy, average, questionCount, useAdminData } from './useAdminData'
 
 interface ToastMessage {
   id: number
@@ -22,43 +20,6 @@ interface ToastMessage {
   color: string
   icon: IconDefinition
   duration: number
-}
-
-interface UserRecord {
-  id: string
-  created_at?: string | null
-}
-
-interface QuizOptionRecord {
-  id: string
-  is_correct: boolean
-}
-
-interface QuizQuestionRecord {
-  id: string
-  options?: QuizOptionRecord[]
-}
-
-interface QuizRecord {
-  id: string
-  name?: string | null
-  questions?: QuizQuestionRecord[]
-}
-
-interface QuizResponseRecord {
-  id: string
-  question_id: string
-  selected_option_id: string
-}
-
-interface QuizAttemptRecord {
-  id: string
-  quiz_id?: string | null
-  score?: number | null
-  max_score?: number | null
-  completed_at?: string | null
-  created_at?: string | null
-  responses?: QuizResponseRecord[]
 }
 
 interface TrendChartSectionProps {
@@ -410,10 +371,7 @@ function TrendLineChartCard({
                   Math.abs(curr.x - svgX) < Math.abs(prev.x - svgX) ? curr : prev,
                 currentData[0]
               )
-
-              if (closest) {
-                setHoveredTimestamp(closest.timestamp)
-              }
+              setHoveredTimestamp(closest.timestamp)
             }}
           >
             <defs>
@@ -593,14 +551,7 @@ const themedScrollClass =
   'pr-1.5 [scrollbar-width:thin] [scrollbar-color:#2A374B_transparent] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#131B27]/60 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border [&::-webkit-scrollbar-thumb]:border-[#1E2839] [&::-webkit-scrollbar-thumb]:bg-[#2A374B] hover:[&::-webkit-scrollbar-thumb]:bg-[#38bdf8]/60'
 
 export default function AdminStatistics() {
-  const [usersData, setUsersData] = useState<{ dateStr?: string | null }[]>([])
-  const [attemptsData, setAttemptsData] = useState<{ dateStr?: string | null }[]>([])
-  const [quizzes, setQuizzes] = useState<QuizRecord[]>([])
-  const [attempts, setAttempts] = useState<QuizAttemptRecord[]>([])
-  const [optionsCorrectness, setOptionsCorrectness] = useState<Record<string, boolean>>({})
   const [quizSearch, setQuizSearch] = useState('')
-  const [isInitialLoading, setIsInitialLoading] = useState(true)
-  const [isRefreshing, setIsRefreshing] = useState(false)
   const [toasts, setToasts] = useState<ToastMessage[]>([])
 
   const addToast = useCallback((msg: string) => {
@@ -623,156 +574,14 @@ export default function AdminStatistics() {
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }
 
-  const fetchStatisticsData = useCallback(
-    async (options?: { manual?: boolean; isMounted?: () => boolean }) => {
-      const checkMounted = options?.isMounted ?? (() => true)
-      if (options?.manual) {
-        setIsRefreshing(true)
-      }
+  const { users, quizzes, attempts, isInitialLoading, isRefreshing, refresh } = useAdminData({
+    onError: addToast,
+  })
 
-      const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
-      const token = getAccessToken()
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      }
-
-      const enrichQuizzes = async (rawQuizzes: QuizRecord[]): Promise<QuizRecord[]> => {
-        return Promise.all(
-          rawQuizzes.map(async (quiz) => {
-            const hasOptions =
-              Array.isArray(quiz.questions) &&
-              quiz.questions.every((q) => Array.isArray(q.options))
-            if (hasOptions) return quiz
-
-            try {
-              const res = await fetch(`${baseUrl}/quizzes/${quiz.id}`, { headers })
-              if (res.ok) {
-                const detail = (await res.json()) as QuizRecord
-                return { ...quiz, ...detail }
-              }
-            } catch {
-            }
-            return quiz
-          })
-        )
-      }
-
-      const enrichAttempts = async (
-        rawAttempts: QuizAttemptRecord[]
-      ): Promise<QuizAttemptRecord[]> => {
-        return Promise.all(
-          rawAttempts.map(async (attempt) => {
-            if (Array.isArray(attempt.responses)) return attempt
-            try {
-              const res = await fetch(`${baseUrl}/quiz-attempts/${attempt.id}/responses`, {
-                headers,
-              })
-              if (res.ok) {
-                const responses = (await res.json()) as QuizResponseRecord[]
-                return { ...attempt, responses: Array.isArray(responses) ? responses : [] }
-              }
-            } catch {
-            }
-            return { ...attempt, responses: [] }
-          })
-        )
-      }
-
-      try {
-        const [usersResult, quizzesRes, attemptsRes] = await Promise.all([
-          listUsers().catch(() => null),
-          fetch(`${baseUrl}/quizzes`, { headers }).catch(() => null),
-          fetch(`${baseUrl}/quiz-attempts`, { headers }).catch(() => null),
-        ])
-
-        if (!checkMounted()) return
-
-        const usersList = Array.isArray(usersResult?.data)
-          ? (usersResult.data as UserRecord[])
-          : []
-        const rawQuizzesList: QuizRecord[] = quizzesRes?.ok
-          ? ((await quizzesRes.json()) as QuizRecord[])
-          : []
-        const rawAttemptsList: QuizAttemptRecord[] = attemptsRes?.ok
-          ? ((await attemptsRes.json()) as QuizAttemptRecord[])
-          : []
-
-        const quizzesList = Array.isArray(rawQuizzesList)
-          ? await enrichQuizzes(rawQuizzesList)
-          : []
-        const attemptsList = Array.isArray(rawAttemptsList)
-          ? await enrichAttempts(rawAttemptsList)
-          : []
-
-        if (!checkMounted()) return
-
-        const correctnessMap: Record<string, boolean> = {}
-        for (const quiz of quizzesList) {
-          for (const q of quiz.questions ?? []) {
-            for (const opt of q.options ?? []) {
-              if (opt.id) correctnessMap[opt.id] = Boolean(opt.is_correct)
-            }
-          }
-        }
-
-        setUsersData(usersList.map((u) => ({ dateStr: u.created_at })))
-        setAttemptsData(
-          attemptsList.map((a) => ({ dateStr: a.completed_at || a.created_at }))
-        )
-        setQuizzes(quizzesList)
-        setAttempts(attemptsList)
-        setOptionsCorrectness(correctnessMap)
-
-        setIsInitialLoading(false)
-        if (options?.manual) {
-          setIsRefreshing(false)
-        }
-      } catch (err) {
-        if (!checkMounted()) return
-        setIsInitialLoading(false)
-        if (options?.manual) {
-          setIsRefreshing(false)
-        }
-        addToast(getApiErrorMessage(err))
-      }
-    },
-    [addToast]
-  )
-
-  useEffect(() => {
-    let isMounted = true
-    const handler = setTimeout(() => {
-      void fetchStatisticsData({ isMounted: () => isMounted })
-    }, 250)
-
-    return () => {
-      isMounted = false
-      clearTimeout(handler)
-    }
-  }, [fetchStatisticsData])
-
-  const getAttemptAccuracy = useCallback(
-    (att: QuizAttemptRecord, fallbackQuestionCount: number): number | null => {
-      if (
-        typeof att.score === 'number' &&
-        typeof att.max_score === 'number' &&
-        att.max_score > 0
-      ) {
-        return (att.score / att.max_score) * 100
-      }
-
-      const responses = Array.isArray(att.responses) ? att.responses : []
-      const denom = fallbackQuestionCount > 0 ? fallbackQuestionCount : responses.length
-      if (denom <= 0) return null
-
-      const correct = responses.reduce(
-        (sum, r) => (optionsCorrectness[r.selected_option_id] === true ? sum + 1 : sum),
-        0
-      )
-      return (correct / denom) * 100
-    },
-    [optionsCorrectness]
+  const usersData = useMemo(() => users.map((u) => ({ dateStr: u.created_at })), [users])
+  const attemptsData = useMemo(
+    () => attempts.map((a) => ({ dateStr: a.completed_at || a.created_at })),
+    [attempts],
   )
 
   const quizBreakdown = useMemo(() => {
@@ -781,15 +590,12 @@ export default function AdminStatistics() {
       .filter((quiz) => !qFilter || (quiz.name || '').toLowerCase().includes(qFilter))
       .map((quiz) => {
         const quizAttempts = attempts.filter((a) => a.quiz_id === quiz.id)
-        const qCount = Array.isArray(quiz.questions) ? quiz.questions.length : 0
-        const accuracies = quizAttempts
-          .map((att) => getAttemptAccuracy(att, qCount))
-          .filter((v): v is number => typeof v === 'number')
-
-        const avgAccuracy =
-          accuracies.length > 0
-            ? accuracies.reduce((a, b) => a + b, 0) / accuracies.length
-            : null
+        const qCount = questionCount(quiz)
+        const avgAccuracy = average(
+          quizAttempts
+            .map((att) => attemptAccuracy(att, qCount))
+            .filter((v): v is number => v !== null),
+        )
 
         return {
           id: quiz.id,
@@ -800,7 +606,7 @@ export default function AdminStatistics() {
         }
       })
       .sort((a, b) => b.attemptsCount - a.attemptsCount)
-  }, [quizzes, attempts, quizSearch, getAttemptAccuracy])
+  }, [quizzes, attempts, quizSearch])
 
   return (
     <div className="relative flex flex-col gap-6 p-8">
@@ -819,7 +625,7 @@ export default function AdminStatistics() {
 
         <button
           type="button"
-          onClick={() => void fetchStatisticsData({ manual: true })}
+          onClick={() => void refresh()}
           disabled={isRefreshing || isInitialLoading}
           className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-[#2A374B] bg-[#182130] px-3.5 py-2 text-xs font-medium text-white transition hover:border-[#1d90f4] disabled:cursor-not-allowed disabled:opacity-50"
         >
