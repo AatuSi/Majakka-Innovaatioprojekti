@@ -1,4 +1,4 @@
-import { pickQuestions } from './demoQuestions'
+import { pickQuestions, practiceQuizChoices } from './demoQuestions'
 import type { ServerQuestion } from './demoQuestions'
 import { pointsForAnswer, rankByScore } from './scoring'
 import type {
@@ -7,7 +7,9 @@ import type {
   GameSettings,
   GameSnapshot,
   GameTransport,
+  LiveGameState,
   PlayerSummary,
+  Reply,
   RevealInfo,
 } from './types'
 
@@ -46,10 +48,11 @@ interface PendingAnswer {
 }
 
 /**
- * Runs a whole live quiz in the browser, standing in for the real game
- * server: it owns the timers, checks and scores answers, and plays the bot
- * opponents. The UI sees only GameTransport, so the Socket.io version can
- * replace this class without changes to the screens.
+ * Runs a whole live quiz in the browser for the practice game: it owns the
+ * timers, checks and scores answers, and plays the bot opponents. It follows
+ * the same rules as the real server (backend/live_quiz/game.py) and speaks
+ * the same messages, so the screens cannot tell the two apart. The one
+ * player is also the host.
  */
 export class LocalGameServer implements GameTransport {
   private listeners = new Set<() => void>()
@@ -57,7 +60,7 @@ export class LocalGameServer implements GameTransport {
 
   private pin = String(100000 + Math.floor(Math.random() * 900000))
   private phase: GamePhase = 'lobby'
-  private settings: GameSettings = { quizSet: 'mixed', mode: 'speed' }
+  private settings: GameSettings = { quizId: null, mode: 'speed' }
   private players: InternalPlayer[] = []
   private questions: ServerQuestion[] = []
   private questionIndex = 0
@@ -67,7 +70,12 @@ export class LocalGameServer implements GameTransport {
   private answers = new Map<string, PendingAnswer>()
   private reveal: RevealInfo | null = null
 
-  private snapshot: GameSnapshot = this.buildSnapshot()
+  private state: LiveGameState = {
+    snapshot: this.buildSnapshot(),
+    connection: 'online',
+    closedReason: null,
+    removed: false,
+  }
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener)
@@ -76,9 +84,16 @@ export class LocalGameServer implements GameTransport {
     }
   }
 
-  getSnapshot = () => this.snapshot
+  getState = () => this.state
 
-  send = (message: ClientMessage) => {
+  send = (message: ClientMessage): Promise<Reply> => {
+    this.handle(message)
+    // The practice game has nobody to refuse a move: what is not allowed
+    // right now is simply ignored.
+    return Promise.resolve({ ok: true })
+  }
+
+  private handle(message: ClientMessage) {
     switch (message.type) {
       case 'join':
         return this.join(message.nickname)
@@ -96,6 +111,12 @@ export class LocalGameServer implements GameTransport {
         return this.next()
       case 'playAgain':
         return this.playAgain()
+      case 'kick':
+        return this.kick(message.playerId)
+      case 'leave':
+      case 'end':
+        // Leaving the page ends a practice game; see dispose.
+        return
     }
   }
 
@@ -132,7 +153,7 @@ export class LocalGameServer implements GameTransport {
 
   private start() {
     if (this.phase !== 'lobby' || !this.isHumanJoined()) return
-    this.questions = pickQuestions(this.settings.quizSet)
+    this.questions = pickQuestions(this.settings.quizId)
     this.players.forEach(resetPlayer)
     this.showCountdown(0)
   }
@@ -241,6 +262,18 @@ export class LocalGameServer implements GameTransport {
     }
   }
 
+  private kick(playerId: string) {
+    if (playerId === HUMAN_ID) return
+    this.players = this.players.filter((player) => player.id !== playerId)
+    this.answers.delete(playerId)
+
+    if (this.phase === 'question' && this.answers.size === this.players.length) {
+      this.endQuestion()
+    } else {
+      this.emit()
+    }
+  }
+
   private playAgain() {
     if (this.phase !== 'podium') return
     this.players.forEach(resetPlayer)
@@ -302,7 +335,7 @@ export class LocalGameServer implements GameTransport {
   }
 
   private emit() {
-    this.snapshot = this.buildSnapshot()
+    this.state = { ...this.state, snapshot: this.buildSnapshot() }
     this.listeners.forEach((listener) => listener())
   }
 
@@ -316,6 +349,7 @@ export class LocalGameServer implements GameTransport {
         streak: player.streak,
         rank: ranks.get(player.id) ?? 1,
         previousRank: player.previousRank,
+        connected: true,
       }))
       .sort((a, b) => a.rank - b.rank)
 
@@ -332,8 +366,10 @@ export class LocalGameServer implements GameTransport {
     return {
       pin: this.pin,
       phase: this.phase,
+      serverNow: Date.now(),
       you: { playerId: human ? HUMAN_ID : null, isHost: true },
       settings: this.settings,
+      quizChoices: practiceQuizChoices,
       players,
       questionIndex: this.questionIndex,
       totalQuestions: this.questions.length,

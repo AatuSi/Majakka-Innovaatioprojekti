@@ -5,7 +5,7 @@ import {
   faFire,
 } from '@fortawesome/free-solid-svg-icons'
 import { card, eyebrow, primaryButton } from '../../profile/profileStyles'
-import type { ClientMessage, GameSnapshot, PlayerSummary } from '../types'
+import type { GameSnapshot, PlayerSummary, Send } from '../types'
 
 const SHOWN = 5
 
@@ -14,7 +14,7 @@ export default function LeaderboardScreen({
   send,
 }: {
   snapshot: GameSnapshot
-  send: (message: ClientMessage) => void
+  send: Send
 }) {
   const top = snapshot.players.slice(0, SHOWN)
   const you = snapshot.players.find((p) => p.id === snapshot.you.playerId)
@@ -46,15 +46,19 @@ export default function LeaderboardScreen({
         )}
       </ol>
 
-      {snapshot.you.isHost && (
+      {snapshot.you.isHost ? (
         <button
           type="button"
           className={`${primaryButton} self-center`}
-          onClick={() => send({ type: 'next' })}
+          onClick={() => void send({ type: 'next' })}
           autoFocus
         >
           Seuraava kysymys
         </button>
+      ) : (
+        <p className="text-center text-sm text-[#9fb0c7]">
+          Vetäjä aloittaa seuraavan kysymyksen pian.
+        </p>
       )}
     </div>
   )
@@ -100,7 +104,7 @@ function LeaderboardRow({
           className="flex items-center gap-1 text-sm text-[#fbbf24]"
           title={`${player.streak} oikein putkeen`}
         >
-          <FontAwesomeIcon icon={faFire} />
+          <FontAwesomeIcon icon={faFire} aria-hidden="true" />
           {player.streak}
         </span>
       )}

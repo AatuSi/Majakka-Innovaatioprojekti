@@ -23,7 +23,8 @@ export default function Header() {
   const pathname = useLocation({ select: (location) => location.pathname });
   const href = useLocation({ select: (location) => location.href });
   // const isQuiz = pathname.endsWith("-quiz");
-  const isQuiz = pathname === '/quizzes' || pathname.endsWith('-quiz')
+  const isQuiz = pathname === '/quizzes' || pathname.endsWith('-quiz') ||
+    pathname.startsWith('/live-quiz/')
   const authUser = useAuthUser();
   // Admins see everyone's results; other users their own, in the profile.
   const resultsPath =

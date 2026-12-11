@@ -1,38 +1,49 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import type { ClientMessage, GameSnapshot, GameTransport } from './types'
+import type { GameTransport, LiveGameState, Reply, Send } from './types'
+
+const notStarted: LiveGameState = {
+  snapshot: null,
+  connection: 'connecting',
+  closedReason: null,
+  removed: false,
+}
 
 const noSubscription = () => () => {}
-const noSnapshot = () => null
-const ignore = (_message: ClientMessage) => {}
+const getNotStarted = () => notStarted
+const notConnected: Send = () =>
+  Promise.resolve<Reply>({ ok: false, error: 'timeout' })
 
 /**
- * Connects a screen to a game transport. The transport is only created in
- * the browser, after the page has hydrated: a game (or a WebSocket) cannot
- * run during server rendering, and creating it there would also give the
- * server and browser different PINs. It is disposed when the page is left,
- * which stops its timers or closes the connection.
+ * Connects a page to a game transport. The transport is only created in the
+ * browser, after the page has hydrated: a game (or a socket) cannot run
+ * during server rendering. It is disposed when the page is left, which stops
+ * its timers or closes the connection.
  *
- * `snapshot` is null until the transport exists.
+ * Pass a stable `createTransport` (a module-level function or useCallback):
+ * a new function means a new game.
  */
 export function useLiveGame(createTransport: () => GameTransport): {
-  snapshot: GameSnapshot | null
-  send: (message: ClientMessage) => void
+  state: LiveGameState
+  send: Send
 } {
   const [transport, setTransport] = useState<GameTransport | null>(null)
 
   useEffect(() => {
     const created = createTransport()
     setTransport(created)
-    return () => created.dispose()
+    return () => {
+      created.dispose()
+      setTransport(null)
+    }
   }, [createTransport])
 
-  const snapshot = useSyncExternalStore(
+  const state = useSyncExternalStore(
     transport?.subscribe ?? noSubscription,
-    transport?.getSnapshot ?? noSnapshot,
-    noSnapshot,
+    transport?.getState ?? getNotStarted,
+    getNotStarted,
   )
 
-  return { snapshot, send: transport?.send ?? ignore }
+  return { state, send: transport?.send ?? notConnected }
 }
 
 /** Current time, refreshed several times a second while `active` is true. */

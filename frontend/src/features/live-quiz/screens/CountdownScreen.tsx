@@ -20,11 +20,11 @@ export default function CountdownScreen({
         Kysymys {snapshot.questionIndex + 1} / {snapshot.totalQuestions}
         {snapshot.question?.hint && ` · ${snapshot.question.hint}`}
       </span>
-      <h2 className="mt-4 text-3xl font-light leading-snug text-white sm:text-4xl">
+      <h2 className="mt-4 text-balance text-3xl font-light leading-snug text-white sm:text-4xl">
         {snapshot.question?.prompt}
       </h2>
       <div
-        className="mt-12 flex h-28 w-28 items-center justify-center rounded-full border-2 border-[#1D90F4] text-5xl font-semibold text-white shadow-[0_0_40px_rgba(29,144,244,0.35)]"
+        className="mt-12 flex h-28 w-28 items-center justify-center rounded-full border-2 border-[#1D90F4] text-5xl font-semibold tabular-nums text-white shadow-[0_0_40px_rgba(29,144,244,0.35)]"
         role="timer"
         aria-label={`Vastausvaihtoehdot ${secondsLeft} sekunnin kuluttua`}
       >
