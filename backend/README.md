@@ -39,3 +39,11 @@ The backend reads its settings from environment variables, see `.env-template`. 
 `init_db.py` also runs `CREATE EXTENSION IF NOT EXISTS pgcrypto`, so the database user needs permission to create extensions. On a managed database this may have to be allowed separately.
 
 `GET /health` can be used for uptime checks and load balancer health checks. It returns 503 when the database is down.
+
+## Updating an existing database
+
+`init_db.py` wipes the database, so a database that already has data is brought up to date with the scripts in `migrations/` instead. They only add what is missing and can be run again safely:
+
+```
+psql "$DATABASE_URL" -f migrations/001_avatars.sql
+```

@@ -29,9 +29,6 @@ class UserRole(str, Enum):
 
 class UserBase(BaseModel):
     username: Name
-    first_name: Optional[Annotated[str, Field(max_length=100)]] = None
-    last_name: Optional[Annotated[str, Field(max_length=100)]] = None
-    email: Optional[Annotated[str, Field(max_length=320)]] = None
 
 
 class UserCreate(UserBase):
@@ -234,7 +231,10 @@ class QuizAttemptHistoryItem(BaseModel):
     quiz_id: UUID
     quiz_name: Optional[str] = None
     created_at: datetime
-    completed_at: datetime
+    # Null for an unfinished attempt, listed only with include_unfinished.
+    completed_at: Optional[datetime] = None
+    # The latest of starting, answering and completing.
+    last_activity_at: datetime
     duration_seconds: Optional[int] = None
     score: int
     total_questions: int

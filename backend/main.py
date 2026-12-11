@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from routers import (
     admin,
     auth,
+    avatars,
     health,
     users,
     quizzes,
@@ -41,6 +42,7 @@ protected = [Depends(get_current_user)]
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(avatars.router)
 app.include_router(public_quizzes.public_router)
 app.include_router(quizzes.router, dependencies=protected)
 app.include_router(quiz_questions.router, dependencies=protected)
