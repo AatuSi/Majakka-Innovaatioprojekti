@@ -70,7 +70,9 @@ export default function QuizRunner({
   const [answers, setAnswers] = useState<QuizAnswer[]>([])
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [elapsedMs, setElapsedMs] = useState(0)
-  const [answerImageObjectUrl, setAnswerImageObjectUrl] = useState<string | null>();
+  const [answerImageObjectUrl, setAnswerImageObjectUrl] = useState<
+    string | null
+  >()
 
   const questionHeadingRef = useRef<HTMLHeadingElement>(null)
 
@@ -85,17 +87,17 @@ export default function QuizRunner({
   const answerImageUrl = quiz.questions.at(index)?.answerImageUrl
 
   useEffect(() => {
-    if (!answerImageUrl) return setAnswerImageObjectUrl(null);
-    
+    if (!answerImageUrl) return setAnswerImageObjectUrl(null)
+
     fetch(answerImageUrl)
       .then((response) => response.blob())
       .then(URL.createObjectURL)
       .then(setAnswerImageObjectUrl)
-  }, [answerImageUrl]);
+  }, [answerImageUrl])
 
   useEffect(() => {
     if (!answerImageObjectUrl) return
-  
+
     return () => URL.revokeObjectURL(answerImageObjectUrl)
   }, [answerImageObjectUrl])
   // The attempt is stored when the quiz starts and each answer as it is given,
@@ -190,12 +192,16 @@ export default function QuizRunner({
       const result = await getAttempt({ path: { attempt_id: attemptId } })
       const attempt = result.data
       if (!attempt || attempt.quiz_id !== quiz.id || attempt.completed_at) {
-        fail('Keskeneräistä suoritusta ei löytynyt. Voit aloittaa tietovisan alusta.')
+        fail(
+          'Keskeneräistä suoritusta ei löytynyt. Voit aloittaa tietovisan alusta.',
+        )
         return
       }
 
       const savedResponses = attempt.responses ?? []
-      const responses = new Map(savedResponses.map((response) => [response.question_id, response]))
+      const responses = new Map(
+        savedResponses.map((response) => [response.question_id, response]),
+      )
       const answered = quiz.questions.filter((item) => responses.has(item.id))
       // The correct option and explanation come from the same check as when answering.
       const checks = await Promise.all(
@@ -204,7 +210,8 @@ export default function QuizRunner({
             path: { quiz_id: quiz.id },
             body: {
               question_id: item.id,
-              selected_option_id: responses.get(item.id)?.selected_option_id ?? '',
+              selected_option_id:
+                responses.get(item.id)?.selected_option_id ?? '',
             },
           }),
         ),
@@ -229,7 +236,10 @@ export default function QuizRunner({
         })
       }
 
-      const spentMs = savedResponses.reduce((sum, response) => sum + (response.time_spent_ms ?? 0), 0)
+      const spentMs = savedResponses.reduce(
+        (sum, response) => sum + (response.time_spent_ms ?? 0),
+        0,
+      )
       attemptRef.current = Promise.resolve(attempt.id)
       savedAnswersRef.current = []
       setAnswers(restored)
@@ -238,15 +248,22 @@ export default function QuizRunner({
       setRevealed(false)
       setShowValidation(false)
 
-      const nextIndex = quiz.questions.findIndex((item) => !responses.has(item.id))
+      const nextIndex = quiz.questions.findIndex(
+        (item) => !responses.has(item.id),
+      )
       if (nextIndex === -1) {
         // Every question was answered but completing failed last time: just complete it.
         setElapsedMs(spentMs)
         setPhase('result')
         setSavingAttempt(true)
-        const completed = await completeAttempt({ path: { attempt_id: attempt.id } })
+        const completed = await completeAttempt({
+          path: { attempt_id: attempt.id },
+        })
         if (!isCancelled()) {
-          if (completed.error) setSaveError('Tulosta ei voitu tallentaa. Voit silti nähdä tuloksesi.')
+          if (completed.error)
+            setSaveError(
+              'Tulosta ei voitu tallentaa. Voit silti nähdä tuloksesi.',
+            )
           setSavingAttempt(false)
         }
       } else {
@@ -306,7 +323,7 @@ export default function QuizRunner({
           questionId: question.id,
           selectedOptionId,
           correct: result.data.correct,
-          correctOptionId:result.data.correct_option_id,
+          correctOptionId: result.data.correct_option_id,
           explanation: result.data.explanation ?? undefined,
         },
       ])
@@ -507,7 +524,6 @@ export default function QuizRunner({
                     {question.options.map((option) => {
                       const isSelected = selectedOptionId === option.id
                       const answerWasChecked = currentAnswer !== undefined
-                      
 
                       let stateClasses =
                         'border-white/10 bg-white/5 hover:border-amber-300/40 hover:bg-white/10'
@@ -516,19 +532,19 @@ export default function QuizRunner({
                         : 'border-white/30'
                       let dotClasses = 'bg-amber-300'
 
-                       if (answerWasChecked && isSelected) {
-                          if (currentAnswer.correct) {
-                            stateClasses = 'border-green-400/60 bg-green-400/10'
-                            markClasses = 'border-green-400'
-                            dotClasses = 'bg-green-400'
-                          } else {
-                            stateClasses = 'border-red-400/60 bg-red-400/10'
-                            markClasses = 'border-red-400'
-                            dotClasses = 'bg-red-400'
-                          }
-                        } else if (answerWasChecked) {
-                          stateClasses = 'border-white/10 bg-white/5 opacity-60'
+                      if (answerWasChecked && isSelected) {
+                        if (currentAnswer.correct) {
+                          stateClasses = 'border-green-400/60 bg-green-400/10'
+                          markClasses = 'border-green-400'
+                          dotClasses = 'bg-green-400'
+                        } else {
+                          stateClasses = 'border-red-400/60 bg-red-400/10'
+                          markClasses = 'border-red-400'
+                          dotClasses = 'bg-red-400'
                         }
+                      } else if (answerWasChecked) {
+                        stateClasses = 'border-white/10 bg-white/5 opacity-60'
+                      }
 
                       return (
                         <label
@@ -589,16 +605,19 @@ export default function QuizRunner({
                       }`}
                     >
                       <p className="text-sm font-semibold">
-                        {currentAnswer?.correct
-                          ? 'Oikein'
-                          : 'Väärin'}
+                        {currentAnswer?.correct ? 'Oikein' : 'Väärin'}
                       </p>
                       <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                        {currentAnswer?.explanation ?? 'Selitystä ei ole saatavilla.'}
+                        {currentAnswer?.explanation ??
+                          'Selitystä ei ole saatavilla.'}
                       </p>
-                      {answerImageObjectUrl && answerImageObjectUrl.length > 0
-                        ? <img className="mx-auto rounded-lg" src={answerImageObjectUrl} />
-                        : null}
+                      {answerImageObjectUrl &&
+                      answerImageObjectUrl.length > 0 ? (
+                        <img
+                          className="mx-auto rounded-lg"
+                          src={answerImageObjectUrl}
+                        />
+                      ) : null}
                     </div>
                   ) : null}
                 </div>
@@ -685,17 +704,17 @@ export default function QuizRunner({
               {/* Per-question review */}
               <ol className="mt-6 space-y-3">
                 {quiz.questions.map((item, itemIndex) => {
-                    const answer = answers.find(
-                      (entry) => entry.questionId === item.id,
-                    )
+                  const answer = answers.find(
+                    (entry) => entry.questionId === item.id,
+                  )
 
-                    const chosen = item.options.find(
-                      (option) => option.id === answer?.selectedOptionId,
-                    )
+                  const chosen = item.options.find(
+                    (option) => option.id === answer?.selectedOptionId,
+                  )
 
-                    const correct = item.options.find(
-                        (option) => option.id === answer?.correctOptionId,
-                    )
+                  const correct = item.options.find(
+                    (option) => option.id === answer?.correctOptionId,
+                  )
 
                   return (
                     <li

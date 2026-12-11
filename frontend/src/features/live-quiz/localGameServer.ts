@@ -267,7 +267,10 @@ export class LocalGameServer implements GameTransport {
     this.players = this.players.filter((player) => player.id !== playerId)
     this.answers.delete(playerId)
 
-    if (this.phase === 'question' && this.answers.size === this.players.length) {
+    if (
+      this.phase === 'question' &&
+      this.answers.size === this.players.length
+    ) {
       this.endQuestion()
     } else {
       this.emit()

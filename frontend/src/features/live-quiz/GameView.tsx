@@ -227,7 +227,9 @@ function ConfirmButton({
       type="button"
       onClick={click}
       className={`${secondaryButton} ${
-        confirming ? 'border-[#ef4444]/70 text-[#fca5a5] hover:border-[#ef4444] hover:text-[#fecaca]' : ''
+        confirming
+          ? 'border-[#ef4444]/70 text-[#fca5a5] hover:border-[#ef4444] hover:text-[#fecaca]'
+          : ''
       }`}
     >
       <FontAwesomeIcon icon={faArrowRightFromBracket} aria-hidden="true" />

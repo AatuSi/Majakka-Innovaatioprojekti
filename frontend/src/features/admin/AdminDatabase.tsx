@@ -171,7 +171,9 @@ interface QuizForm {
   deletedOptionIds: string[]
 }
 
-const enforceSingleCorrectOption = (options: QuizOptionForm[]): QuizOptionForm[] => {
+const enforceSingleCorrectOption = (
+  options: QuizOptionForm[],
+): QuizOptionForm[] => {
   if (options.length === 0) return []
   const firstCorrectIndex = options.findIndex((opt) => opt.is_correct)
   const activeCorrectIndex = firstCorrectIndex >= 0 ? firstCorrectIndex : 0

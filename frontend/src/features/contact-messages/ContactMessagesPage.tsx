@@ -54,9 +54,7 @@ export default function ContactMessagesPage() {
           Ylläpito
         </p>
 
-        <h1 className="mt-4 font-serif text-4xl font-semibold">
-          Yhteydenotot
-        </h1>
+        <h1 className="mt-4 font-serif text-4xl font-semibold">Yhteydenotot</h1>
 
         <p className="mt-4 text-slate-300">
           Yhteydenottolomakkeella lähetetyt viestit, uusin ensin.

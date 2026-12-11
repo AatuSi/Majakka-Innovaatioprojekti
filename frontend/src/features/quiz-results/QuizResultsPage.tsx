@@ -49,8 +49,8 @@ export default function QuizResultsPage() {
         </h1>
 
         <p className="mt-4 text-slate-300">
-          Kaikkien käyttäjien tietovisatulokset yhteensä. Omat tuloksesi
-          näet profiilisi Tilastot-sivulla.
+          Kaikkien käyttäjien tietovisatulokset yhteensä. Omat tuloksesi näet
+          profiilisi Tilastot-sivulla.
         </p>
 
         {!authUser ? (

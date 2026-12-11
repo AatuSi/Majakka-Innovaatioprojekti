@@ -6,11 +6,13 @@ import { getAccessToken } from '../../api/config'
 interface CurrentUser {
   id: string
   username: string
-  role: 'admin' | 'user' |'teacher'
+  role: 'admin' | 'user' | 'teacher'
 }
 
 export default function AdminRoute({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<'loading' | 'allowed' | 'denied'>('loading')
+  const [status, setStatus] = useState<'loading' | 'allowed' | 'denied'>(
+    'loading',
+  )
   const token = getAccessToken()
   const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 

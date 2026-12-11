@@ -15,14 +15,8 @@ import {
   QUESTION_TIME_MS,
 } from '../src/features/live-quiz/localGameServer'
 import { QUESTIONS_PER_GAME } from '../src/features/live-quiz/demoQuestions'
-import {
-  pointsForAnswer,
-  rankByScore,
-} from '../src/features/live-quiz/scoring'
-import {
-  formatPin,
-  normalizePin,
-} from '../src/features/live-quiz/session'
+import { pointsForAnswer, rankByScore } from '../src/features/live-quiz/scoring'
+import { formatPin, normalizePin } from '../src/features/live-quiz/session'
 
 describe('scoring', () => {
   const cases: Array<[number, number]> = [

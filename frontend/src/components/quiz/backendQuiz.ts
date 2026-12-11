@@ -1,6 +1,4 @@
-import type {
-  PublicQuizResponse,
-} from '../../client'
+import type { PublicQuizResponse } from '../../client'
 import type { QuizDefinition } from './types'
 
 export function mapBackendQuiz(

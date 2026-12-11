@@ -133,7 +133,11 @@ export default function QuestionScreen({
       >
         {answered && (
           <>
-            <FontAwesomeIcon icon={faLock} className="mr-2" aria-hidden="true" />
+            <FontAwesomeIcon
+              icon={faLock}
+              className="mr-2"
+              aria-hidden="true"
+            />
             Vastaus lukittu. Odotetaan muita pelaajia…
           </>
         )}

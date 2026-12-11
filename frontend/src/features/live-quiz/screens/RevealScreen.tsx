@@ -125,6 +125,10 @@ export default function RevealScreen({
               <img
                 src={reveal.imageUrl}
                 alt=""
+                // The picture is an extra: one that fails to load is left out.
+                onError={(event) => {
+                  event.currentTarget.hidden = true
+                }}
                 className="mt-5 max-h-64 w-full rounded-lg object-contain"
               />
             )}
@@ -208,7 +212,13 @@ function ResultBanner({
 }
 
 /** For the host's screen: how the whole group did. */
-function GroupBanner({ correct, players }: { correct: number; players: number }) {
+function GroupBanner({
+  correct,
+  players,
+}: {
+  correct: number
+  players: number
+}) {
   return (
     <div
       role="status"

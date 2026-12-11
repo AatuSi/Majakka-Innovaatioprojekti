@@ -11,7 +11,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { getAccessToken } from '#/api/config'
 import { openAuthModal } from '#/components/authModalStore'
-import { getFullName, logoutUser, updateAuthUser, useAuthUser } from '#/components/authUserStore'
+import {
+  getFullName,
+  logoutUser,
+  updateAuthUser,
+  useAuthUser,
+} from '#/components/authUserStore'
 import { getUser } from '#/client'
 import ProfileAvatar from './ProfileAvatar'
 import { eyebrow, gridStyle, primaryButton } from './profileStyles'
@@ -25,11 +30,15 @@ const navLinks = [
 
 // Shown after the profile tabs to admins only. The admin page checks the role
 // itself as well, so this only hides a link other users couldn't use anyway.
-const adminLink = { label: 'Ylläpito', icon: faShieldHalved, to: '/admin' } as const
+const adminLink = {
+  label: 'Ylläpito',
+  icon: faShieldHalved,
+  to: '/admin',
+} as const
 
 // Same animated underline as the main navigation in the site header.
 const tabBase =
-  "relative inline-flex items-center gap-2 whitespace-nowrap pb-3 pt-1 text-base transition-colors duration-300 motion-reduce:transition-none after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-[#1D90F4] after:transition-transform after:duration-300 after:ease-out motion-reduce:after:transition-none hover:text-[#1D90F4] hover:after:scale-x-100"
+  'relative inline-flex items-center gap-2 whitespace-nowrap pb-3 pt-1 text-base transition-colors duration-300 motion-reduce:transition-none after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-[#1D90F4] after:transition-transform after:duration-300 after:ease-out motion-reduce:after:transition-none hover:text-[#1D90F4] hover:after:scale-x-100'
 const tabActive = 'text-[#1D90F4] after:scale-x-100'
 const tabInactive = 'text-[#c3cddb] after:scale-x-0'
 
@@ -79,7 +88,9 @@ export default function ProfileLayout() {
       >
         <div className="max-w-md text-center">
           <span className={eyebrow}>Oma profiili</span>
-          <h1 className="mt-2 text-3xl font-light text-white">Kirjaudu sisään</h1>
+          <h1 className="mt-2 text-3xl font-light text-white">
+            Kirjaudu sisään
+          </h1>
           <p className="mt-3 font-light text-[#9fb0c7]">
             Kirjaudu sisään nähdäksesi profiilisi, tilastosi ja asetuksesi.
           </p>
@@ -132,12 +143,16 @@ export default function ProfileLayout() {
             </div>
           </div>
 
-          <nav aria-label="Profiilin valikko" className="mt-10 -mb-px overflow-x-auto">
+          <nav
+            aria-label="Profiilin valikko"
+            className="mt-10 -mb-px overflow-x-auto"
+          >
             <ul className="flex items-center gap-8">
               {navLinks.map((item) => {
                 const isActive =
                   item.to === '/profile'
-                    ? location.pathname === '/profile' || location.pathname === '/profile/'
+                    ? location.pathname === '/profile' ||
+                      location.pathname === '/profile/'
                     : location.pathname === item.to
 
                 return (
@@ -155,8 +170,14 @@ export default function ProfileLayout() {
               })}
               {authUser.role === 'admin' && (
                 <li>
-                  <Link to={adminLink.to} className={`${tabBase} ${tabInactive}`}>
-                    <FontAwesomeIcon icon={adminLink.icon} className="text-sm" />
+                  <Link
+                    to={adminLink.to}
+                    className={`${tabBase} ${tabInactive}`}
+                  >
+                    <FontAwesomeIcon
+                      icon={adminLink.icon}
+                      className="text-sm"
+                    />
                     {adminLink.label}
                   </Link>
                 </li>

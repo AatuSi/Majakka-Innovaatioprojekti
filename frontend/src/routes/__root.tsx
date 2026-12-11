@@ -4,62 +4,62 @@ import {
   Scripts,
   createRootRoute,
   useRouterState,
-} from "@tanstack/react-router";
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { TanStackDevtools } from "@tanstack/react-devtools";
-import Footer from "../components/Footer";
-import GlobalToast from "../components/GlobalToast";
-import Header from "../components/Header";
-import { getAccessToken } from "../api/config";
-import { useAuthUser } from "../components/authUserStore";
+} from '@tanstack/react-router'
+import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
+import { TanStackDevtools } from '@tanstack/react-devtools'
+import Footer from '../components/Footer'
+import GlobalToast from '../components/GlobalToast'
+import Header from '../components/Header'
+import { getAccessToken } from '../api/config'
+import { useAuthUser } from '../components/authUserStore'
 
-import appCss from "../styles.css?url";
+import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       {
-        charSet: "utf-8",
+        charSet: 'utf-8',
       },
       {
-        name: "viewport",
-        content: "width=device-width, initial-scale=1",
+        name: 'viewport',
+        content: 'width=device-width, initial-scale=1',
       },
       {
-        title: "Majakka – opi yönavigoinnin valot",
+        title: 'Majakka – opi yönavigoinnin valot',
       },
       {
-        name: "description",
+        name: 'description',
         content:
-          "Opi tunnistamaan veneiden kulkuvalot, majakoiden ja väylämerkkien loistot sekä alusten siluetit pimeän ajan navigointia varten.",
+          'Opi tunnistamaan veneiden kulkuvalot, majakoiden ja väylämerkkien loistot sekä alusten siluetit pimeän ajan navigointia varten.',
       },
     ],
     links: [
       {
-        rel: "stylesheet",
+        rel: 'stylesheet',
         href: appCss,
       },
     ],
   }),
   shellComponent: RootDocument,
   notFoundComponent: NotFound,
-});
+})
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const authUser = useAuthUser();
+  const authUser = useAuthUser()
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
-  });
-  const isLoginRoute = pathname === "/login";
+  })
+  const isLoginRoute = pathname === '/login'
 
   const showAdminChrome = (() => {
-    const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+    const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/')
     const isLoggedInAdmin =
-      typeof window !== "undefined" &&
+      typeof window !== 'undefined' &&
       Boolean(getAccessToken()) &&
-      authUser?.role === "admin";
-    return isAdminPath && isLoggedInAdmin;
-  })();
+      authUser?.role === 'admin'
+    return isAdminPath && isLoggedInAdmin
+  })()
 
   return (
     <html lang="fi">
@@ -67,7 +67,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body
-        className={`bg-navy-950 font-sans text-white ${isLoginRoute ? "" : "flex min-h-dvh flex-col"}`}
+        className={`bg-navy-950 font-sans text-white ${isLoginRoute ? '' : 'flex min-h-dvh flex-col'}`}
       >
         {!isLoginRoute && !showAdminChrome && <Header />}
 
@@ -80,11 +80,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <GlobalToast />
         <TanStackDevtools
           config={{
-            position: "bottom-right",
+            position: 'bottom-right',
           }}
           plugins={[
             {
-              name: "Tanstack Router",
+              name: 'Tanstack Router',
               render: <TanStackRouterDevtoolsPanel />,
             },
           ]}
@@ -92,7 +92,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
-  );
+  )
 }
 
 export function NotFound() {
@@ -114,5 +114,5 @@ export function NotFound() {
         Takaisin etusivulle
       </Link>
     </section>
-  );
+  )
 }

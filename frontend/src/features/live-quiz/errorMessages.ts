@@ -15,26 +15,25 @@ const messages: Partial<Record<string, string>> = {
   timeout: 'Palvelin ei vastannut. Yritä uudelleen.',
 }
 
-const closedReasons: Partial<
-  Record<string, { title: string; text: string }>
-> = {
-  'game-not-found': {
-    title: 'Peliä ei löytynyt',
-    text: 'Tarkista PIN-koodi. Peli on voinut myös jo päättyä.',
-  },
-  'host-ended': {
-    title: 'Peli on päättynyt',
-    text: 'Vetäjä lopetti pelin. Kiitos pelaamisesta!',
-  },
-  expired: {
-    title: 'Peli on vanhentunut',
-    text: 'Pelissä ei tapahtunut mitään pitkään aikaan, joten se suljettiin.',
-  },
-  'invalid-token': {
-    title: 'Et ole tämän pelin vetäjä',
-    text: 'Voit liittyä peliin pelaajana PIN-koodilla.',
-  },
-}
+const closedReasons: Partial<Record<string, { title: string; text: string }>> =
+  {
+    'game-not-found': {
+      title: 'Peliä ei löytynyt',
+      text: 'Tarkista PIN-koodi. Peli on voinut myös jo päättyä.',
+    },
+    'host-ended': {
+      title: 'Peli on päättynyt',
+      text: 'Vetäjä lopetti pelin. Kiitos pelaamisesta!',
+    },
+    expired: {
+      title: 'Peli on vanhentunut',
+      text: 'Pelissä ei tapahtunut mitään pitkään aikaan, joten se suljettiin.',
+    },
+    'invalid-token': {
+      title: 'Et ole tämän pelin vetäjä',
+      text: 'Voit liittyä peliin pelaajana PIN-koodilla.',
+    },
+  }
 
 const unknownClosedReason = {
   title: 'Yhteys peliin katkesi',

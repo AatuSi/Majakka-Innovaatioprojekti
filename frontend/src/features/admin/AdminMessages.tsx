@@ -57,7 +57,9 @@ const themedScrollClass =
 
 export default function AdminMessages() {
   const [messages, setMessages] = useState<MessageItem[]>([])
-  const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null)
+  const [selectedMessageId, setSelectedMessageId] = useState<string | null>(
+    null,
+  )
   const [searchQuery, setSearchQuery] = useState('')
   const [isInitialLoading, setIsInitialLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -106,15 +108,21 @@ export default function AdminMessages() {
 
         if (!res.ok) {
           if (res.status === 401) {
-            throw new Error('Kirjautuminen vaaditaan tai istunto on vanhentunut (401).')
+            throw new Error(
+              'Kirjautuminen vaaditaan tai istunto on vanhentunut (401).',
+            )
           }
           if (res.status === 403) {
-            throw new Error('Viestien lukeminen vaatii ylläpitäjän oikeudet (403).')
+            throw new Error(
+              'Viestien lukeminen vaatii ylläpitäjän oikeudet (403).',
+            )
           }
           if (res.status === 405) {
             throw new Error('Virheellinen HTTP-metodi /contact-reitille (405).')
           }
-          throw new Error(`Yhteydenottoviestien haku epäonnistui (HTTP ${res.status}).`)
+          throw new Error(
+            `Yhteydenottoviestien haku epäonnistui (HTTP ${res.status}).`,
+          )
         }
 
         const rawData = (await res.json()) as unknown
@@ -123,7 +131,10 @@ export default function AdminMessages() {
           : []
 
         const normalized: MessageItem[] = rawList.map((m) => {
-          const combinedName = [m.first_name, m.last_name].filter(Boolean).join(' ').trim()
+          const combinedName = [m.first_name, m.last_name]
+            .filter(Boolean)
+            .join(' ')
+            .trim()
           const topicText = (m.topic || '').trim()
 
           return {
@@ -138,7 +149,7 @@ export default function AdminMessages() {
 
         setMessages(normalized)
         setSelectedMessageId((prev) =>
-          prev && normalized.some((item) => item.id === prev) ? prev : null
+          prev && normalized.some((item) => item.id === prev) ? prev : null,
         )
 
         setIsInitialLoading(false)
@@ -152,11 +163,14 @@ export default function AdminMessages() {
           setIsRefreshing(false)
         }
         const mapped = getApiErrorMessage(err)
-        const fallback = err instanceof Error && err.message ? err.message : mapped
-        addToast(mapped === 'Jokin meni vikaan. Yritä uudelleen.' ? fallback : mapped)
+        const fallback =
+          err instanceof Error && err.message ? err.message : mapped
+        addToast(
+          mapped === 'Jokin meni vikaan. Yritä uudelleen.' ? fallback : mapped,
+        )
       }
     },
-    [addToast]
+    [addToast],
   )
 
   useEffect(() => {
@@ -179,13 +193,13 @@ export default function AdminMessages() {
         msg.subject.toLowerCase().includes(q) ||
         msg.fullName.toLowerCase().includes(q) ||
         msg.email.toLowerCase().includes(q) ||
-        msg.body.toLowerCase().includes(q)
+        msg.body.toLowerCase().includes(q),
     )
   }, [messages, searchQuery])
 
   const selectedMessage = useMemo(
     () => messages.find((m) => m.id === selectedMessageId) ?? null,
-    [messages, selectedMessageId]
+    [messages, selectedMessageId],
   )
 
   return (
@@ -195,7 +209,10 @@ export default function AdminMessages() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2.5">
-            <FontAwesomeIcon icon={faEnvelope} className="text-xl text-[#38bdf8]" />
+            <FontAwesomeIcon
+              icon={faEnvelope}
+              className="text-xl text-[#38bdf8]"
+            />
             <h1 className="text-2xl font-bold text-white">Yhteydenotot</h1>
           </div>
           <p className="mt-1 text-xs text-[#718096]">
@@ -233,7 +250,9 @@ export default function AdminMessages() {
             />
           </div>
 
-          <div className={`flex flex-col gap-2.5 overflow-y-auto ${themedScrollClass}`}>
+          <div
+            className={`flex flex-col gap-2.5 overflow-y-auto ${themedScrollClass}`}
+          >
             {isInitialLoading ? (
               <div className="rounded-xl border border-[#2A374B] bg-[#131B27]/80 p-4 text-center text-xs text-[#38bdf8]">
                 Ladataan yhteydenottoja...
@@ -296,7 +315,10 @@ export default function AdminMessages() {
                   </h2>
                   <div className="mt-2 flex flex-wrap items-center gap-2.5 text-xs text-[#718096]">
                     <span className="inline-flex items-center gap-1.5 font-medium text-slate-200">
-                      <FontAwesomeIcon icon={faUser} className="text-[11px] text-[#38bdf8]" />
+                      <FontAwesomeIcon
+                        icon={faUser}
+                        className="text-[11px] text-[#38bdf8]"
+                      />
                       {selectedMessage.fullName}
                     </span>
                     <span>·</span>
@@ -314,7 +336,9 @@ export default function AdminMessages() {
               </div>
 
               <div className="flex items-center justify-between border-t border-[#2A374B]/50 pt-3 text-[11px] text-[#718096]">
-                <span>Lähetetty: {formatMessageTime(selectedMessage.createdAt)}</span>
+                <span>
+                  Lähetetty: {formatMessageTime(selectedMessage.createdAt)}
+                </span>
                 <span className="text-[10px]">ID: {selectedMessage.id}</span>
               </div>
             </div>

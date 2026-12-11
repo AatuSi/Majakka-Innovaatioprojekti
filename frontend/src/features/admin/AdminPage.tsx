@@ -88,7 +88,9 @@ const formatLocalDate = (date: Date): string => {
   return `${year}-${month}-${day}`
 }
 
-const formatEventTimestamp = (iso?: string | null): { ms: number; label: string } => {
+const formatEventTimestamp = (
+  iso?: string | null,
+): { ms: number; label: string } => {
   if (!iso) return { ms: 0, label: '—' }
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return { ms: 0, label: '—' }
@@ -109,7 +111,11 @@ const formatRoleLabel = (role?: string | null): string => {
   return 'Opiskelija'
 }
 
-function useQuickCountUp(endValue: number, duration: number = 700, startPercentage: number = 0.8) {
+function useQuickCountUp(
+  endValue: number,
+  duration: number = 700,
+  startPercentage: number = 0.8,
+) {
   const [count, setCount] = useState(endValue * startPercentage)
 
   useEffect(() => {
@@ -170,7 +176,9 @@ function AnimatedStatCard({
       </div>
       <div className="mt-4">
         <div className="text-2xl font-bold text-white">{formattedValue}</div>
-        <div className="mt-1 text-xs font-medium text-emerald-400">{stat.change}</div>
+        <div className="mt-1 text-xs font-medium text-emerald-400">
+          {stat.change}
+        </div>
       </div>
     </div>
   )
@@ -205,8 +213,12 @@ export default function AdminPage() {
   })
   const [usersRawData, setUsersRawData] = useState<UserRecord[]>([])
   const [quizzesRawData, setQuizzesRawData] = useState<QuizRecord[]>([])
-  const [attemptsRawData, setAttemptsRawData] = useState<QuizAttemptRecord[]>([])
-  const [optionsCorrectnessMap, setOptionsCorrectnessMap] = useState<Record<string, boolean>>({})
+  const [attemptsRawData, setAttemptsRawData] = useState<QuizAttemptRecord[]>(
+    [],
+  )
+  const [optionsCorrectnessMap, setOptionsCorrectnessMap] = useState<
+    Record<string, boolean>
+  >({})
   const [isInitialLoading, setIsInitialLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
 
@@ -246,7 +258,9 @@ export default function AdminPage() {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       }
 
-      const enrichQuizzes = async (rawQuizzes: QuizRecord[]): Promise<QuizRecord[]> => {
+      const enrichQuizzes = async (
+        rawQuizzes: QuizRecord[],
+      ): Promise<QuizRecord[]> => {
         return Promise.all(
           rawQuizzes.map(async (quiz) => {
             const hasOptions =
@@ -255,36 +269,42 @@ export default function AdminPage() {
             if (hasOptions) return quiz
 
             try {
-              const res = await fetch(`${baseUrl}/quizzes/${quiz.id}`, { headers })
+              const res = await fetch(`${baseUrl}/quizzes/${quiz.id}`, {
+                headers,
+              })
               if (res.ok) {
                 const detail = (await res.json()) as QuizRecord
                 return { ...quiz, ...detail }
               }
-            } catch {
-            }
+            } catch {}
             return quiz
-          })
+          }),
         )
       }
 
       const enrichAttempts = async (
-        rawAttempts: QuizAttemptRecord[]
+        rawAttempts: QuizAttemptRecord[],
       ): Promise<QuizAttemptRecord[]> => {
         return Promise.all(
           rawAttempts.map(async (attempt) => {
             if (Array.isArray(attempt.responses)) return attempt
             try {
-              const res = await fetch(`${baseUrl}/quiz-attempts/${attempt.id}/responses`, {
-                headers,
-              })
+              const res = await fetch(
+                `${baseUrl}/quiz-attempts/${attempt.id}/responses`,
+                {
+                  headers,
+                },
+              )
               if (res.ok) {
                 const responses = (await res.json()) as QuizResponseRecord[]
-                return { ...attempt, responses: Array.isArray(responses) ? responses : [] }
+                return {
+                  ...attempt,
+                  responses: Array.isArray(responses) ? responses : [],
+                }
               }
-            } catch {
-            }
+            } catch {}
             return { ...attempt, responses: [] }
-          })
+          }),
         )
       }
 
@@ -323,7 +343,8 @@ export default function AdminPage() {
           if (quiz.id) quizzesById[quiz.id] = quiz
           for (const q of quiz.questions ?? []) {
             for (const opt of q.options ?? []) {
-              if (opt.id) optionsCorrectnessById[opt.id] = Boolean(opt.is_correct)
+              if (opt.id)
+                optionsCorrectnessById[opt.id] = Boolean(opt.is_correct)
             }
           }
         }
@@ -339,18 +360,25 @@ export default function AdminPage() {
             continue
           }
 
-          const responses = Array.isArray(attempt.responses) ? attempt.responses : []
-          const matchedQuiz = attempt.quiz_id ? quizzesById[attempt.quiz_id] : undefined
+          const responses = Array.isArray(attempt.responses)
+            ? attempt.responses
+            : []
+          const matchedQuiz = attempt.quiz_id
+            ? quizzesById[attempt.quiz_id]
+            : undefined
           const totalQuestions = Array.isArray(matchedQuiz?.questions)
             ? matchedQuiz.questions.length
             : 0
-          const denominator = totalQuestions > 0 ? totalQuestions : responses.length
+          const denominator =
+            totalQuestions > 0 ? totalQuestions : responses.length
 
           if (denominator > 0) {
             const correctCount = responses.reduce(
               (acc, r) =>
-                optionsCorrectnessById[r.selected_option_id] === true ? acc + 1 : acc,
-              0
+                optionsCorrectnessById[r.selected_option_id] === true
+                  ? acc + 1
+                  : acc,
+              0,
             )
             accuracyPercentages.push((correctCount / denominator) * 100)
           }
@@ -358,7 +386,8 @@ export default function AdminPage() {
 
         const avgAccuracy =
           accuracyPercentages.length > 0
-            ? accuracyPercentages.reduce((sum, val) => sum + val, 0) / accuracyPercentages.length
+            ? accuracyPercentages.reduce((sum, val) => sum + val, 0) /
+              accuracyPercentages.length
             : 0
 
         setOptionsCorrectnessMap(optionsCorrectnessById)
@@ -385,7 +414,7 @@ export default function AdminPage() {
         addToast(getApiErrorMessage(err))
       }
     },
-    [addToast]
+    [addToast],
   )
 
   useEffect(() => {
@@ -419,10 +448,14 @@ export default function AdminPage() {
       const actorName =
         user?.username ||
         [user?.first_name, user?.last_name].filter(Boolean).join(' ') ||
-        (attempt.user_id ? `Käyttäjä (${attempt.user_id.slice(0, 6)}...)` : 'Tuntematon käyttäjä')
+        (attempt.user_id
+          ? `Käyttäjä (${attempt.user_id.slice(0, 6)}...)`
+          : 'Tuntematon käyttäjä')
       const quizName = quiz?.name || 'Nimetön tietovisa'
 
-      const responses = Array.isArray(attempt.responses) ? attempt.responses : []
+      const responses = Array.isArray(attempt.responses)
+        ? attempt.responses
+        : []
       const qCount = Array.isArray(quiz?.questions) ? quiz.questions.length : 0
       let scoreBadge: string | undefined
       if (typeof attempt.score === 'number') {
@@ -432,14 +465,19 @@ export default function AdminPage() {
             : `${attempt.score} p`
       } else if (responses.length > 0 || qCount > 0) {
         const correct = responses.reduce(
-          (acc, r) => (optionsCorrectnessMap[r.selected_option_id] === true ? acc + 1 : acc),
-          0
+          (acc, r) =>
+            optionsCorrectnessMap[r.selected_option_id] === true
+              ? acc + 1
+              : acc,
+          0,
         )
         const denom = qCount > 0 ? qCount : responses.length
         scoreBadge = `${correct}/${denom}`
       }
 
-      const ts = formatEventTimestamp(attempt.completed_at || attempt.created_at)
+      const ts = formatEventTimestamp(
+        attempt.completed_at || attempt.created_at,
+      )
       events.push({
         id: `attempt-${attempt.id}`,
         type: 'attempt',
@@ -493,7 +531,10 @@ export default function AdminPage() {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
+      if (
+        filterRef.current &&
+        !filterRef.current.contains(event.target as Node)
+      ) {
         setIsFilterOpen(false)
       }
     }
@@ -521,12 +562,14 @@ export default function AdminPage() {
       let newDays = currentSpanDays
       if (e.deltaY < 0) {
         if (currentSpanDays > 100) newDays = Math.round(currentSpanDays * 0.75)
-        else if (currentSpanDays > 30) newDays = Math.round(currentSpanDays * 0.8)
+        else if (currentSpanDays > 30)
+          newDays = Math.round(currentSpanDays * 0.8)
         else if (currentSpanDays > 5) newDays = currentSpanDays - 3
         else newDays = Math.max(0, currentSpanDays - 1)
       } else {
         if (currentSpanDays >= 100) newDays = Math.round(currentSpanDays * 1.35)
-        else if (currentSpanDays >= 30) newDays = Math.round(currentSpanDays * 1.25)
+        else if (currentSpanDays >= 30)
+          newDays = Math.round(currentSpanDays * 1.25)
         else if (currentSpanDays >= 5) newDays = currentSpanDays + 3
         else newDays = currentSpanDays + 1
       }
@@ -605,7 +648,10 @@ export default function AdminPage() {
 
   const startMs = new Date(startDate).getTime()
   const endMs = new Date(safeEndDate).getTime()
-  const totalDays = Math.max(0, Math.round((endMs - startMs) / (1000 * 60 * 60 * 24)))
+  const totalDays = Math.max(
+    0,
+    Math.round((endMs - startMs) / (1000 * 60 * 60 * 24)),
+  )
   const durationLabel = `${totalDays + 1} pv`
   const isSingleDay = totalDays === 0
 
@@ -618,7 +664,9 @@ export default function AdminPage() {
   const countsByDayKey = useMemo(() => {
     const sourceList: { dateStr?: string | null }[] =
       activeTab === 'tests'
-        ? attemptsRawData.map((a) => ({ dateStr: a.completed_at || a.created_at }))
+        ? attemptsRawData.map((a) => ({
+            dateStr: a.completed_at || a.created_at,
+          }))
         : usersRawData.map((u) => ({ dateStr: u.created_at }))
 
     const counts: Record<string, number> = {}
@@ -634,7 +682,8 @@ export default function AdminPage() {
 
   const rawPoints = Array.from({ length: pointsCount }).map((_, i) => {
     const currentMs =
-      startMs + (isSingleDay ? 0 : (i / (pointsCount - 1 || 1)) * (endMs - startMs))
+      startMs +
+      (isSingleDay ? 0 : (i / (pointsCount - 1 || 1)) * (endMs - startMs))
     const d = new Date(currentMs)
     const dayKey = formatLocalDate(d)
     const dayCount = countsByDayKey[dayKey] ?? 0
@@ -663,7 +712,10 @@ export default function AdminPage() {
     x: isSingleDay ? 300 : chartXMin + (idx / (pointsCount - 1)) * chartWidth,
     y: Math.max(
       chartYTop,
-      Math.min(chartYBottom, chartYBottom - (item.count / maxCount) * chartHeight)
+      Math.min(
+        chartYBottom,
+        chartYBottom - (item.count / maxCount) * chartHeight,
+      ),
     ),
   }))
 
@@ -677,7 +729,9 @@ export default function AdminPage() {
   const activePointIndex =
     hoveredTimestamp !== null && currentData.length > 0
       ? currentData.reduce((closestIdx, curr, idx, arr) => {
-          const prevDiff = Math.abs(arr[closestIdx].timestamp - hoveredTimestamp)
+          const prevDiff = Math.abs(
+            arr[closestIdx].timestamp - hoveredTimestamp,
+          )
           const currDiff = Math.abs(curr.timestamp - hoveredTimestamp)
           return currDiff < prevDiff ? idx : closestIdx
         }, 0)
@@ -686,7 +740,9 @@ export default function AdminPage() {
   const getAxisTicks = () => {
     if (isSingleDay) {
       const d = new Date(startMs)
-      return [`${d.getDate()}. ${finnishMonthsShort[d.getMonth()]} ${d.getFullYear()}`]
+      return [
+        `${d.getDate()}. ${finnishMonthsShort[d.getMonth()]} ${d.getFullYear()}`,
+      ]
     }
     const tickCount = totalDays > 365 ? 5 : totalDays > 90 ? 4 : 3
     const ticks = []
@@ -742,7 +798,10 @@ export default function AdminPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2.5">
-            <FontAwesomeIcon icon={faChartLine} className="text-xl text-[#38bdf8]" />
+            <FontAwesomeIcon
+              icon={faChartLine}
+              className="text-xl text-[#38bdf8]"
+            />
             <h1 className="text-2xl font-bold text-white">Hallintapaneeli</h1>
           </div>
           <p className="mt-1 text-xs text-[#718096]">
@@ -766,7 +825,11 @@ export default function AdminPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat, index) => (
-          <AnimatedStatCard key={index} stat={stat} isLoading={isInitialLoading} />
+          <AnimatedStatCard
+            key={index}
+            stat={stat}
+            isLoading={isInitialLoading}
+          />
         ))}
       </div>
 
@@ -793,7 +856,10 @@ export default function AdminPage() {
                       : 'text-[#718096] hover:text-white'
                   }`}
                 >
-                  <FontAwesomeIcon icon={faClipboardList} className="text-[11px]" />
+                  <FontAwesomeIcon
+                    icon={faClipboardList}
+                    className="text-[11px]"
+                  />
                   <span>Suoritetut testit</span>
                 </button>
                 <button
@@ -816,7 +882,10 @@ export default function AdminPage() {
                   onClick={() => setIsFilterOpen((prev) => !prev)}
                   className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#2A374B] bg-[#182130] px-3.5 py-2 text-xs font-medium text-white transition hover:border-[#1d90f4]"
                 >
-                  <FontAwesomeIcon icon={faCalendarDays} className="text-[#38bdf8]" />
+                  <FontAwesomeIcon
+                    icon={faCalendarDays}
+                    className="text-[#38bdf8]"
+                  />
                   <span>{durationLabel}</span>
                   <FontAwesomeIcon
                     icon={faFilter}
@@ -827,7 +896,9 @@ export default function AdminPage() {
                 {isFilterOpen && (
                   <div className="absolute top-full right-0 z-50 mt-2 flex w-72 flex-col gap-3 rounded-xl border border-[#2A374B] bg-[#131B27] p-4 shadow-2xl backdrop-blur-md">
                     <div className="flex items-center justify-between border-b border-[#2A374B] pb-2">
-                      <span className="text-xs font-semibold text-white">Aikavälin rajaus</span>
+                      <span className="text-xs font-semibold text-white">
+                        Aikavälin rajaus
+                      </span>
                       <span className="rounded-md border border-[#1d90f4]/30 bg-[#1d90f4]/15 px-2 py-0.5 text-[10px] font-semibold text-[#38bdf8]">
                         Yhteensä {durationLabel}
                       </span>
@@ -842,7 +913,9 @@ export default function AdminPage() {
                           type="date"
                           value={startDate}
                           max={todayStr}
-                          onChange={(e) => handleStartDateChange(e.target.value)}
+                          onChange={(e) =>
+                            handleStartDateChange(e.target.value)
+                          }
                           className="w-full cursor-pointer rounded-lg border border-[#2A374B] bg-[#182130] px-2.5 py-1.5 font-medium text-white outline-none [color-scheme:dark]"
                         />
                       </div>
@@ -886,7 +959,10 @@ export default function AdminPage() {
                   const svgElement = e.currentTarget
                   const rect = svgElement.getBoundingClientRect()
                   const clickX = e.clientX - rect.left
-                  const percentage = Math.max(0, Math.min(1, clickX / rect.width))
+                  const percentage = Math.max(
+                    0,
+                    Math.min(1, clickX / rect.width),
+                  )
                   mouseRatioRef.current = percentage
 
                   if (isSingleDay) {
@@ -897,8 +973,10 @@ export default function AdminPage() {
                   const svgX = percentage * 600
                   const closest = currentData.reduce(
                     (prev, curr) =>
-                      Math.abs(curr.x - svgX) < Math.abs(prev.x - svgX) ? curr : prev,
-                    currentData[0]
+                      Math.abs(curr.x - svgX) < Math.abs(prev.x - svgX)
+                        ? curr
+                        : prev,
+                    currentData[0],
                   )
 
                   setHoveredTimestamp(closest.timestamp)
@@ -1013,7 +1091,9 @@ export default function AdminPage() {
                         fill="url(#lineGradient)"
                       />
                       <path
-                        d={currentData.map((d, i) => `${i === 0 ? 'M' : 'L'} ${d.x} ${d.y}`).join(' ')}
+                        d={currentData
+                          .map((d, i) => `${i === 0 ? 'M' : 'L'} ${d.x} ${d.y}`)
+                          .join(' ')}
                         fill="none"
                         stroke="#38bdf8"
                         strokeWidth="2.5"
@@ -1050,7 +1130,9 @@ export default function AdminPage() {
                 <div
                   className="pointer-events-none absolute -top-3 z-20 -translate-x-1/2 transform"
                   style={{
-                    left: isSingleDay ? '50%' : `${(currentData[activePointIndex].x / 600) * 100}%`,
+                    left: isSingleDay
+                      ? '50%'
+                      : `${(currentData[activePointIndex].x / 600) * 100}%`,
                   }}
                 >
                   <div className="rounded-md border border-[#2A374B] bg-[#182130] px-2.5 py-1 text-center whitespace-nowrap shadow-2xl">
@@ -1058,7 +1140,9 @@ export default function AdminPage() {
                       {currentData[activePointIndex].fullDateStr}
                     </div>
                     <div className="text-[11px] font-bold text-[#38bdf8]">
-                      {currentData[activePointIndex].count.toLocaleString('fi-FI')}{' '}
+                      {currentData[activePointIndex].count.toLocaleString(
+                        'fi-FI',
+                      )}{' '}
                       {activeTab === 'tests' ? 'suoritusta' : 'uutta'}
                     </div>
                   </div>
@@ -1081,7 +1165,9 @@ export default function AdminPage() {
         <section className="flex h-full flex-col justify-between rounded-[16px] border border-[#2A374B] bg-[#1E2839] p-6 shadow-2xl">
           <div>
             <div className="mb-4 flex items-center justify-between border-b border-[#2A374B]/70 pb-4">
-              <h2 className="m-0 text-base font-semibold text-white">Viimeisimmät tapahtumat</h2>
+              <h2 className="m-0 text-base font-semibold text-white">
+                Viimeisimmät tapahtumat
+              </h2>
             </div>
             <div className="flex flex-col gap-2.5">
               {isInitialLoading ? (
@@ -1102,11 +1188,18 @@ export default function AdminPage() {
                       <div
                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${ev.iconClass}`}
                       >
-                        <FontAwesomeIcon icon={ev.icon} className="text-[11px]" />
+                        <FontAwesomeIcon
+                          icon={ev.icon}
+                          className="text-[11px]"
+                        />
                       </div>
                       <div className="min-w-0">
-                        <div className="truncate font-medium text-white">{ev.title}</div>
-                        <div className="truncate text-[11px] text-[#718096]">{ev.subtitle}</div>
+                        <div className="truncate font-medium text-white">
+                          {ev.title}
+                        </div>
+                        <div className="truncate text-[11px] text-[#718096]">
+                          {ev.subtitle}
+                        </div>
                       </div>
                     </div>
 
@@ -1116,7 +1209,9 @@ export default function AdminPage() {
                           {ev.badge}
                         </span>
                       )}
-                      <span className="text-[10px] text-[#718096]">{ev.timeLabel}</span>
+                      <span className="text-[10px] text-[#718096]">
+                        {ev.timeLabel}
+                      </span>
                     </div>
                   </div>
                 ))

@@ -25,7 +25,6 @@ export default function QuizSelectionPage() {
     void loadQuizzes()
   }, [])
 
-
   if (error) {
     return <p className="p-8 text-red-300">{error}</p>
   }
@@ -65,9 +64,7 @@ export default function QuizSelectionPage() {
         </Link>
 
         {quizzes.length === 0 ? (
-          <p className="mt-8 text-slate-300">
-            Tietovisoja ei löytynyt.
-          </p>
+          <p className="mt-8 text-slate-300">Tietovisoja ei löytynyt.</p>
         ) : (
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             {quizzes.map((quiz) => {
