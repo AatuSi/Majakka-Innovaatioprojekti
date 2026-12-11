@@ -82,14 +82,16 @@ export default function QuizRunner({
   const [saveError, setSaveError] = useState<string | null>(null)
   const authUser = useAuthUser()
 
+  const answerImageUrl = quiz.questions.at(index)?.answerImageUrl
+
   useEffect(() => {
-    if (!question?.answerImageUrl) return setAnswerImageObjectUrl(null);
+    if (!answerImageUrl) return setAnswerImageObjectUrl(null);
     
-    fetch(question.answerImageUrl)
+    fetch(answerImageUrl)
       .then((response) => response.blob())
       .then(URL.createObjectURL)
       .then(setAnswerImageObjectUrl)
-  }, [question?.answerImageUrl]);
+  }, [answerImageUrl]);
 
   useEffect(() => {
     if (!answerImageObjectUrl) return

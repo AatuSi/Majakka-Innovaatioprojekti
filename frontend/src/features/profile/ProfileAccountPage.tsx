@@ -166,7 +166,7 @@ export default function ProfileAccountPage() {
       ...authUser,
       ...result.data,
       avatar_icon: null,
-      avatar_updated_at: result.data?.avatar_updated_at ?? new Date().toISOString(),
+      avatar_updated_at: result.data.avatar_updated_at ?? new Date().toISOString(),
     }
     updateAuthUser(updatedUser)
     setShowAvatarModal(false)

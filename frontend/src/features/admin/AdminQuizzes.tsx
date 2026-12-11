@@ -246,7 +246,7 @@ export default function AdminQuizzes() {
   }, [loadQuizzesData])
 
   const quizzesById = useMemo(() => {
-    const map: Record<string, QuizRecord> = {}
+    const map: Record<string, QuizRecord | undefined> = {}
     for (const q of quizzes) {
       if (q.id) map[q.id] = q
     }
@@ -313,11 +313,8 @@ export default function AdminQuizzes() {
   const overallAccuracy = useMemo(() => {
     const allAttemptAccuracies = attempts
       .map((att) => {
-        const qCount = att.quiz_id
-          ? Array.isArray(quizzesById[att.quiz_id]?.questions)
-            ? quizzesById[att.quiz_id].questions!.length
-            : 0
-          : 0
+        const questions = att.quiz_id ? quizzesById[att.quiz_id]?.questions : undefined
+        const qCount = Array.isArray(questions) ? questions.length : 0
         return getAttemptAccuracy(att, qCount)
       })
       .filter((v): v is number => typeof v === 'number')
@@ -333,7 +330,7 @@ export default function AdminQuizzes() {
   }, [quizzes, searchQuery])
 
   const selectedQuiz = useMemo(
-    () => filteredQuizzes.find((q) => q.id === selectedQuizId) ?? filteredQuizzes[0] ?? null,
+    () => filteredQuizzes.find((q) => q.id === selectedQuizId) ?? filteredQuizzes.at(0) ?? null,
     [filteredQuizzes, selectedQuizId]
   )
 

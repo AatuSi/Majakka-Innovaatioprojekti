@@ -122,12 +122,12 @@ export default function AdminMessages() {
           ? (rawData as ContactMessageApiRecord[])
           : []
 
-        const normalized: MessageItem[] = rawList.map((m, idx) => {
+        const normalized: MessageItem[] = rawList.map((m) => {
           const combinedName = [m.first_name, m.last_name].filter(Boolean).join(' ').trim()
           const topicText = (m.topic || '').trim()
 
           return {
-            id: String(m.id ?? `contact-${idx}`),
+            id: String(m.id),
             fullName: combinedName || 'Tuntematon lähettäjä',
             email: (m.email || '').trim() || '—',
             subject: topicText || 'Palautetta simulaattorista',

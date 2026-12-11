@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Navigate } from '@tanstack/react-router'
 import { getAccessToken } from '../../api/config'
 
@@ -14,7 +15,7 @@ export default function AdminRoute({ children }: { children: ReactNode }) {
   const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
   useEffect(() => {
-    let isMounted = true
+    let isMounted = true as boolean
 
     if (!token) {
       setStatus('denied')

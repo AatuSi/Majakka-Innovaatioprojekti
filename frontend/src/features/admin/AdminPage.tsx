@@ -901,9 +901,7 @@ export default function AdminPage() {
                     currentData[0]
                   )
 
-                  if (closest) {
-                    setHoveredTimestamp(closest.timestamp)
-                  }
+                  setHoveredTimestamp(closest.timestamp)
                 }}
               >
                 <defs>

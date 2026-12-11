@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import { Link, notFound, Outlet, useLocation, useNavigate } from '@tanstack/react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -30,7 +31,7 @@ interface PageSearchResult {
   icon: IconDefinition
 }
 
-const headerAvatarIcons: Record<string, IconDefinition> = {
+const headerAvatarIcons: Record<string, IconDefinition | undefined> = {
   user: faUser,
   'graduation-cap': faGraduationCap,
 }
