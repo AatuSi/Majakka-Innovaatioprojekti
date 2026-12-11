@@ -11,6 +11,7 @@ from routers import (
     auth,
     avatars,
     health,
+    live_games,
     users,
     quizzes,
     quiz_questions,
@@ -22,6 +23,7 @@ from routers import (
     public_quizzes,
     quiz_results,
 )
+from live_quiz.server import asgi_app as live_quiz_socket
 from security import get_current_user
 
 app = FastAPI(generate_unique_id_function=lambda route: route.name)
@@ -54,6 +56,10 @@ app.include_router(iala_lights_router.router, prefix="/iala-lights", dependencie
 app.include_router(contact.router)
 # Admin only: the router's endpoints declare require_admin themselves.
 app.include_router(admin.router)
+# Creating a game needs a login, joining one does not: see the router.
+app.include_router(live_games.router)
+# The live quiz itself, over Socket.IO. It checks the game's own tokens.
+app.mount("/socket.io", live_quiz_socket)
 
 
 # Postgres still rejects what the schemas do not bound, such as NUL bytes.

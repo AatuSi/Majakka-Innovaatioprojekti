@@ -343,3 +343,16 @@ class QuizTopicResult(BaseModel):
     accuracy: Optional[float] = None
     # Time of the most recent counted attempt; None when there are no attempts.
     last_attempt_at: Optional[datetime] = None
+
+# --- LIVE GAME SCHEMAS ---
+
+class LiveGameCreated(BaseModel):
+    pin: str
+    # Makes whoever connects with it the host. Only the creator gets it.
+    host_token: str
+
+
+class LiveGameInfo(BaseModel):
+    pin: str
+    phase: Literal["lobby", "countdown", "question", "reveal", "leaderboard", "podium"]
+    player_count: int

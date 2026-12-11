@@ -2399,6 +2399,77 @@
           }
         }
       }
+    },
+    "/live-games": {
+      "post": {
+        "tags": [
+          "live-games"
+        ],
+        "summary": "Create Live Game",
+        "description": "Opens a game and returns its PIN, and the token that makes the caller\nits host when they connect. A host has one game at a time: opening a new\none ends the previous.",
+        "operationId": "create_live_game",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveGameCreated"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/live-games/{pin}": {
+      "get": {
+        "tags": [
+          "live-games"
+        ],
+        "summary": "Get Live Game",
+        "description": "Tells whether a game with this PIN is open, before connecting to it.",
+        "operationId": "get_live_game",
+        "parameters": [
+          {
+            "name": "pin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{6}$",
+              "title": "Pin"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveGameInfo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2642,6 +2713,55 @@
           "created_at"
         ],
         "title": "IalaLightResponse"
+      },
+      "LiveGameCreated": {
+        "properties": {
+          "pin": {
+            "type": "string",
+            "title": "Pin"
+          },
+          "host_token": {
+            "type": "string",
+            "title": "Host Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pin",
+          "host_token"
+        ],
+        "title": "LiveGameCreated"
+      },
+      "LiveGameInfo": {
+        "properties": {
+          "pin": {
+            "type": "string",
+            "title": "Pin"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "countdown",
+              "question",
+              "reveal",
+              "leaderboard",
+              "podium"
+            ],
+            "title": "Phase"
+          },
+          "player_count": {
+            "type": "integer",
+            "title": "Player Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pin",
+          "phase",
+          "player_count"
+        ],
+        "title": "LiveGameInfo"
       },
       "LoginRequest": {
         "properties": {
