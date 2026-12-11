@@ -90,10 +90,20 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/UserSummary"
-                  },
-                  "type": "array",
+                  "anyOf": [
+                    {
+                      "items": {
+                        "$ref": "#/components/schemas/UserResponse"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "items": {
+                        "$ref": "#/components/schemas/UserSummary"
+                      },
+                      "type": "array"
+                    }
+                  ],
                   "title": "Response List Users"
                 }
               }
@@ -315,12 +325,64 @@
         }
       }
     },
-    "/users/{user_id}/avatar": {
-      "get": {
+    "/users/{user_id}/password": {
+      "post": {
         "tags": [
           "users"
         ],
+        "summary": "Change Password",
+        "operationId": "change_password",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{user_id}/avatar": {
+      "get": {
+        "tags": [
+          "avatars"
+        ],
         "summary": "Get Avatar",
+        "description": "Returns the user's uploaded picture. Add ?v=<avatar_updated_at> to the URL\nso that a new upload is not served from the browser cache.",
         "operationId": "get_avatar",
         "parameters": [
           {
@@ -338,10 +400,11 @@
           "200": {
             "description": "Successful Response",
             "content": {
-              "application/json": {
-                "schema": {}
-              }
+              "image/webp": {}
             }
+          },
+          "404": {
+            "description": "Not Found"
           },
           "422": {
             "description": "Validation Error",
@@ -357,9 +420,10 @@
       },
       "put": {
         "tags": [
-          "users"
+          "avatars"
         ],
         "summary": "Upload Avatar",
+        "description": "Saves a PNG, JPEG or WebP picture (max 2 MB) as the user's avatar and\nmakes it the active one by clearing avatar_icon.",
         "operationId": "upload_avatar",
         "security": [
           {
@@ -413,9 +477,10 @@
       },
       "delete": {
         "tags": [
-          "users"
+          "avatars"
         ],
         "summary": "Delete Avatar",
+        "description": "Removes the uploaded picture. Succeeds also when there is none.",
         "operationId": "delete_avatar",
         "security": [
           {
@@ -434,57 +499,6 @@
             }
           }
         ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/users/{user_id}/password": {
-      "post": {
-        "tags": [
-          "users"
-        ],
-        "summary": "Change Password",
-        "operationId": "change_password",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "user_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "User Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasswordChange"
-              }
-            }
-          }
-        },
         "responses": {
           "204": {
             "description": "Successful Response"
@@ -1422,28 +1436,51 @@
           "quiz_attempts"
         ],
         "summary": "Get Attempt History",
+        "description": "Completed attempts, most recently active first. include_unfinished adds the\nattempts that were started but not completed, so the profile can offer to continue them.",
         "operationId": "get_attempt_history",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "include_unfinished",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Unfinished"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/QuizAttemptHistoryItem"
                   },
-                  "type": "array",
                   "title": "Response Get Attempt History"
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
+        }
       }
     },
     "/quiz-attempts/{attempt_id}/complete": {
@@ -2362,6 +2399,77 @@
           }
         }
       }
+    },
+    "/live-games": {
+      "post": {
+        "tags": [
+          "live-games"
+        ],
+        "summary": "Create Live Game",
+        "description": "Opens a game and returns its PIN, and the token that makes the caller\nits host when they connect. A host has one game at a time: opening a new\none ends the previous.",
+        "operationId": "create_live_game",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveGameCreated"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/live-games/{pin}": {
+      "get": {
+        "tags": [
+          "live-games"
+        ],
+        "summary": "Get Live Game",
+        "description": "Tells whether a game with this PIN is open, before connecting to it.",
+        "operationId": "get_live_game",
+        "parameters": [
+          {
+            "name": "pin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{6}$",
+              "title": "Pin"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveGameInfo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2370,6 +2478,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           }
@@ -2604,6 +2713,55 @@
           "created_at"
         ],
         "title": "IalaLightResponse"
+      },
+      "LiveGameCreated": {
+        "properties": {
+          "pin": {
+            "type": "string",
+            "title": "Pin"
+          },
+          "host_token": {
+            "type": "string",
+            "title": "Host Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pin",
+          "host_token"
+        ],
+        "title": "LiveGameCreated"
+      },
+      "LiveGameInfo": {
+        "properties": {
+          "pin": {
+            "type": "string",
+            "title": "Pin"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "countdown",
+              "question",
+              "reveal",
+              "leaderboard",
+              "podium"
+            ],
+            "title": "Phase"
+          },
+          "player_count": {
+            "type": "integer",
+            "title": "Player Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pin",
+          "phase",
+          "player_count"
+        ],
+        "title": "LiveGameInfo"
       },
       "LoginRequest": {
         "properties": {
@@ -2931,9 +3089,21 @@
             "title": "Created At"
           },
           "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "last_activity_at": {
             "type": "string",
             "format": "date-time",
-            "title": "Completed At"
+            "title": "Last Activity At"
           },
           "duration_seconds": {
             "anyOf": [
@@ -2960,7 +3130,7 @@
           "id",
           "quiz_id",
           "created_at",
-          "completed_at",
+          "last_activity_at",
           "score",
           "total_questions"
         ],
@@ -3740,6 +3910,22 @@
             "pattern": "^[^@]*$",
             "title": "Username"
           },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Password"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "user"
+          },
           "first_name": {
             "anyOf": [
               {
@@ -3778,22 +3964,6 @@
               }
             ],
             "title": "Email"
-          },
-          "password": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Password"
-          },
-          "role": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UserRole"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": "user"
           }
         },
         "type": "object",
@@ -3809,6 +3979,19 @@
             "type": "string",
             "maxLength": 255,
             "title": "Username"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
           },
           "first_name": {
             "anyOf": [
@@ -3842,19 +4025,6 @@
               }
             ],
             "title": "Email"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "role": {
-            "$ref": "#/components/schemas/UserRole"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
           },
           "avatar_icon": {
             "anyOf": [
@@ -3908,42 +4078,6 @@
             "type": "string",
             "maxLength": 255,
             "title": "Username"
-          },
-          "first_name": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 100
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "First Name"
-          },
-          "last_name": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 100
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Name"
-          },
-          "email": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 320
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Email"
           },
           "id": {
             "type": "string",

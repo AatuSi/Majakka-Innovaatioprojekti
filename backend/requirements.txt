@@ -10,3 +10,4 @@ httpx2
 python-multipart
 pillow
 dotenv
+python-socketio[asyncio_client]

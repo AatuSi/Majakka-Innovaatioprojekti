@@ -1,1 +1,1 @@
-export { default as IALA } from "./IALA";
+export { default as IALA } from './IALA'

@@ -4,7 +4,7 @@ def test_create_user(client):
         json={
             "username": "alice",
             "password": "secret123",
-            "role": "opiskelija",
+            "role": "user",
         },
     )
 
@@ -13,7 +13,7 @@ def test_create_user(client):
     data = response.json()
 
     assert data["username"] == "alice"
-    assert data["role"] == "opiskelija"
+    assert data["role"] == "user"
     assert "id" in data
     assert "password" not in data
     assert "password_hash" not in data
@@ -90,7 +90,7 @@ def test_create_user_uses_user_role_by_default(client):
     )
 
     assert response.status_code == 201
-    assert response.json()["role"] == "opiskelija"
+    assert response.json()["role"] == "user"
 
 
 def test_create_duplicate_user_returns_conflict(client):
@@ -170,7 +170,7 @@ def test_update_user(client):
 
     assert response.status_code == 200
     assert response.json()["username"] == "alice-updated"
-    assert response.json()["role"] == "ylläpitäjä"
+    assert response.json()["role"] == "admin"
     assert response.json()["first_name"] == "Alice"
     assert response.json()["last_name"] == "Example"
     assert response.json()["email"] == "alice@example.com"
@@ -185,11 +185,11 @@ def test_update_user_to_teacher(client):
 
     response = client.put(
         f"/users/{user_id}",
-        json={"role": "opettaja"},
+        json={"role": "teacher"},
     )
 
     assert response.status_code == 200
-    assert response.json()["role"] == "opettaja"
+    assert response.json()["role"] == "teacher"
 
 
 def _login_status(client, username, password):
@@ -310,3 +310,24 @@ def test_delete_user(client):
 
     assert delete_response.status_code == 204
     assert get_response.status_code == 404
+
+def test_registering_with_an_elevated_role_is_forbidden(client):
+    for role in ("admin", "teacher"):
+        response = client.post(
+            "/users",
+            json={"username": f"sneaky-{role}", "password": "secret123", "role": role},
+        )
+
+        assert response.status_code == 403
+
+
+def test_admin_lists_users_with_personal_details(client):
+    client.post(
+        "/users",
+        json={"username": "alice", "password": "secret123", "email": "alice@example.com"},
+    )
+
+    response = client.get("/users")
+
+    assert response.status_code == 200
+    assert response.json()[0]["email"] == "alice@example.com"

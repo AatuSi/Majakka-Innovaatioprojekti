@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo, useRef, type SubmitEvent } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
+import type { SubmitEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -170,7 +171,9 @@ interface QuizForm {
   deletedOptionIds: string[]
 }
 
-const enforceSingleCorrectOption = (options: QuizOptionForm[]): QuizOptionForm[] => {
+const enforceSingleCorrectOption = (
+  options: QuizOptionForm[],
+): QuizOptionForm[] => {
   if (options.length === 0) return []
   const firstCorrectIndex = options.findIndex((opt) => opt.is_correct)
   const activeCorrectIndex = firstCorrectIndex >= 0 ? firstCorrectIndex : 0
@@ -206,7 +209,7 @@ const extractHttpErrorDetail = async (
       return `${fallback} (${res.status}): ${data.detail}`
     }
     if (Array.isArray(data.detail) && data.detail.length > 0) {
-      const first = data.detail[0] as { msg?: string; loc?: unknown[] }
+      const first = data.detail[0] as { msg?: string; loc?: unknown[] } | null
       const locStr = Array.isArray(first?.loc) ? first.loc.join('.') : ''
       const msgStr = first?.msg ?? JSON.stringify(data.detail)
       return `${fallback} (${res.status}): ${locStr ? `${locStr} – ` : ''}${msgStr}`
@@ -768,7 +771,7 @@ export default function AdminDatabase() {
       category: light.category,
       rhythm: light.rhythm,
       description: light.description ?? '',
-      configText: JSON.stringify(light.config ?? {}, null, 2),
+      configText: JSON.stringify(light.config, null, 2),
     })
   }
 
@@ -882,15 +885,15 @@ export default function AdminDatabase() {
   ): QuizQuestionForm[] => {
     if (!Array.isArray(questions)) return []
     return [...questions]
-      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-      .map((q, qIdx) => {
+      .sort((a, b) => a.position - b.position)
+      .map((q) => {
         const mappedOptions = [...(q.options ?? [])]
-          .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-          .map((opt, oIdx) => ({
+          .sort((a, b) => a.position - b.position)
+          .map((opt) => ({
             id: opt.id,
             option_text: opt.option_text ?? '',
             is_correct: Boolean(opt.is_correct),
-            position: opt.position ?? oIdx + 1,
+            position: opt.position,
             iala_light_id: opt.iala_light_id ?? '',
           }))
 
@@ -899,7 +902,7 @@ export default function AdminDatabase() {
           question_text: q.question_text ?? '',
           explanation: q.explanation ?? '',
           hint: q.hint ?? '',
-          position: q.position ?? qIdx + 1,
+          position: q.position,
           iala_light_id: q.iala_light_id ?? '',
           options: enforceSingleCorrectOption(mappedOptions),
         }
@@ -1005,7 +1008,7 @@ export default function AdminDatabase() {
     setQuizModalError(null)
     setQuizModalForm((prev) => {
       if (!prev) return null
-      const target = prev.questions[qIndex]
+      const target = prev.questions.at(qIndex)
       const removedOptIds = (target?.options ?? [])
         .map((o) => o.id)
         .filter((id): id is string => Boolean(id))

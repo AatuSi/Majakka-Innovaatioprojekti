@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS quiz_question_options CASCADE;
 DROP TABLE IF EXISTS quiz_questions CASCADE;
 DROP TABLE IF EXISTS quizzes CASCADE;
 DROP TABLE IF EXISTS iala_lights CASCADE;
+DROP TABLE IF EXISTS user_avatars CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS result CASCADE;
 DROP TABLE IF EXISTS account CASCADE;
@@ -27,6 +28,18 @@ CREATE TABLE users (
     avatar_icon      VARCHAR(50),
     avatar_updated_at TIMESTAMPTZ,
     created_at       TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+-- Uploaded profile pictures, re-encoded to a 256x256 WebP.
+CREATE TABLE user_avatars (
+    user_id      UUID         PRIMARY KEY,
+    image        BYTEA        NOT NULL,
+    content_type VARCHAR(100) NOT NULL,
+    updated_at   TIMESTAMPTZ  NOT NULL,
+
+    CONSTRAINT user_avatars_user_id_fkey
+        FOREIGN KEY (user_id) REFERENCES users (id)
+        ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 CREATE UNIQUE INDEX users_username_lower_key ON users (lower(username));
@@ -127,8 +140,8 @@ CREATE TABLE contact_messages(
     last_name  VARCHAR(100) NOT NULL,
     email      VARCHAR(320) NOT NULL,
     topic      VARCHAR(100) NOT NULL,
-    message    TEXT         NOT NULL,  
-    created_at TIMESTAMPTZ  NOT NULL DEFAULT now()      
+    message    TEXT         NOT NULL,
+    created_at TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
 CREATE INDEX idx_quiz_questions_quiz_id ON quiz_questions (quiz_id);

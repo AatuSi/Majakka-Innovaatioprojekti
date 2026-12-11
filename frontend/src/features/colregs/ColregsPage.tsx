@@ -1,49 +1,51 @@
-import { useState } from "react";
-import type { ChangeEvent } from "react";
-import PageHero from "../../components/PageHero";
-import { EXAMPLES } from "./colregUtils";
-import useColreg from "./useColreg";
+import { useState } from 'react'
+import type { ChangeEvent } from 'react'
+import PageHero from '../../components/PageHero'
+import { EXAMPLES } from './colregUtils'
+import useColreg from './useColreg'
 
-const rules = [23, 24, 25, 26, 27, 28, 29, 30] as const;
+const rules = [23, 24, 25, 26, 27, 28, 29, 30] as const
 
 function getAspectLabel(deg: number): string {
-  const norm = ((deg % 360) + 360) % 360;
-  if (norm === 0 || norm === 360) return "Keula suoraan kohti (lähestyy)";
-  if (norm < 45) return "Viistosti edestä (oikea keula)";
-  if (norm === 45) return "Oikea keulakulma (45°)";
-  if (norm < 90) return "Viistosti edestä (styyrpuuri)";
-  if (norm === 90) return "Styyrpuuri suoraan sivulta (oikealta)";
-  if (norm < 135) return "Viistosti takaa (styyrpuuri)";
-  if (norm === 135) return "Oikea peräkulma (135°)";
-  if (norm < 180) return "Viistosti takaa (oikea perä)";
-  if (norm === 180) return "Perä suoraan kohti (loittonee)";
-  if (norm < 225) return "Viistosti takaa (vasen perä)";
-  if (norm === 225) return "Vasen peräkulma (225°)";
-  if (norm < 270) return "Viistosti takaa (paapuuri)";
-  if (norm === 270) return "Paapuuri suoraan sivulta (vasemmalta)";
-  if (norm < 315) return "Viistosti edestä (paapuuri)";
-  if (norm === 315) return "Vasen keulakulma (315°)";
-  return "Viistosti edestä (vasen keula)";
+  const norm = ((deg % 360) + 360) % 360
+  if (norm === 0 || norm === 360) return 'Keula suoraan kohti (lähestyy)'
+  if (norm < 45) return 'Viistosti edestä (oikea keula)'
+  if (norm === 45) return 'Oikea keulakulma (45°)'
+  if (norm < 90) return 'Viistosti edestä (styyrpuuri)'
+  if (norm === 90) return 'Styyrpuuri suoraan sivulta (oikealta)'
+  if (norm < 135) return 'Viistosti takaa (styyrpuuri)'
+  if (norm === 135) return 'Oikea peräkulma (135°)'
+  if (norm < 180) return 'Viistosti takaa (oikea perä)'
+  if (norm === 180) return 'Perä suoraan kohti (loittonee)'
+  if (norm < 225) return 'Viistosti takaa (vasen perä)'
+  if (norm === 225) return 'Vasen peräkulma (225°)'
+  if (norm < 270) return 'Viistosti takaa (paapuuri)'
+  if (norm === 270) return 'Paapuuri suoraan sivulta (vasemmalta)'
+  if (norm < 315) return 'Viistosti edestä (paapuuri)'
+  if (norm === 315) return 'Vasen keulakulma (315°)'
+  return 'Viistosti edestä (vasen keula)'
 }
 
 const options = EXAMPLES.map((scenario, index) => ({
   scenario,
   value: String(index),
   label: [
-    scenario.kind.replaceAll("-", " "),
+    scenario.kind.replaceAll('-', ' '),
     `${scenario.lengthM} m`,
-    "state" in scenario && scenario.state.replaceAll("-", " "),
-    "rig" in scenario && scenario.rig,
-    "towLengthM" in scenario && `tow ${scenario.towLengthM} m`,
-    "dracone" in scenario && "dracone",
-    "netSignal" in scenario && scenario.netSignal,
-    "pairTrawling" in scenario && "pair trawling",
-    "gear" in scenario && `gear ${scenario.gear.extentM} m`,
-    "purseSeineHampered" in scenario && "purse seine",
-    "makingWay" in scenario && "making way",
-    "obstructionSide" in scenario && `${scenario.obstructionSide} obstructed`,
-  ].filter(Boolean).join(" · "),
-}));
+    'state' in scenario && scenario.state.replaceAll('-', ' '),
+    'rig' in scenario && scenario.rig,
+    'towLengthM' in scenario && `tow ${scenario.towLengthM} m`,
+    'dracone' in scenario && 'dracone',
+    'netSignal' in scenario && scenario.netSignal,
+    'pairTrawling' in scenario && 'pair trawling',
+    'gear' in scenario && `gear ${scenario.gear.extentM} m`,
+    'purseSeineHampered' in scenario && 'purse seine',
+    'makingWay' in scenario && 'making way',
+    'obstructionSide' in scenario && `${scenario.obstructionSide} obstructed`,
+  ]
+    .filter(Boolean)
+    .join(' · '),
+}))
 
 export default function ColregsPage() {
   const {
@@ -54,26 +56,26 @@ export default function ColregsPage() {
     setScenario,
     setBearingDeg,
     setShowSilhouette,
-  } = useColreg();
+  } = useColreg()
 
-  const [selectedOption, setSelectedOption] = useState("");
+  const [selectedOption, setSelectedOption] = useState('')
 
   const handleScenarioChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    const option = options.find((opt) => opt.value === e.currentTarget.value);
-    if (!option) return;
+    const option = options.find((opt) => opt.value === e.currentTarget.value)
+    if (!option) return
 
-    setSelectedOption(option.value);
-    setScenario(option.scenario);
-  };
+    setSelectedOption(option.value)
+    setScenario(option.scenario)
+  }
 
   const handleBearingChange = (e: ChangeEvent<HTMLInputElement>) =>
-    setBearingDeg(e.currentTarget.valueAsNumber);
+    setBearingDeg(e.currentTarget.valueAsNumber)
 
   return (
     <>
       <PageHero eyebrow="COLREG-säännöt 23–30" title="Veneiden kulkuvalot">
-        Valitse aluksen valokuvio ja käännä katselukulmaa nähdäksesi, miltä
-        alus näyttää pimeällä eri suunnista.
+        Valitse aluksen valokuvio ja käännä katselukulmaa nähdäksesi, miltä alus
+        näyttää pimeällä eri suunnista.
       </PageHero>
 
       <section className="flex-1 border-t border-white/10 bg-navy-900 px-6 py-16">
@@ -127,22 +129,23 @@ export default function ColregsPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              {["Keula", "Styyrpuuri", "Perä", "Paapuuri"].map((name, i) => {
-                const active = bearingDeg === 90 * i;
+              {['Keula', 'Styyrpuuri', 'Perä', 'Paapuuri'].map((name, i) => {
+                const active = bearingDeg === 90 * i
                 return (
                   <button
                     type="button"
                     key={name}
                     aria-pressed={active}
-                    className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold transition ${active
-                        ? "border-amber-300 bg-amber-300 text-navy-950"
-                        : "border-white/20 text-white hover:border-white/40"
-                      }`}
+                    className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                      active
+                        ? 'border-amber-300 bg-amber-300 text-navy-950'
+                        : 'border-white/20 text-white hover:border-white/40'
+                    }`}
                     onClick={() => setBearingDeg(90 * i)}
                   >
                     {name}
                   </button>
-                );
+                )
               })}
             </div>
 
@@ -153,13 +156,14 @@ export default function ColregsPage() {
               <button
                 type="button"
                 aria-pressed={showSilhouette}
-                className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition ${showSilhouette
-                    ? "border-amber-300 bg-amber-300 text-navy-950"
-                    : "border-white/20 text-slate-300 hover:border-white/40 hover:text-white"
-                  }`}
+                className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                  showSilhouette
+                    ? 'border-amber-300 bg-amber-300 text-navy-950'
+                    : 'border-white/20 text-slate-300 hover:border-white/40 hover:text-white'
+                }`}
                 onClick={() => setShowSilhouette(!showSilhouette)}
               >
-                {showSilhouette ? "Päällä" : "Pois"}
+                {showSilhouette ? 'Päällä' : 'Pois'}
               </button>
             </div>
           </div>
@@ -187,7 +191,7 @@ export default function ColregsPage() {
               className="absolute right-3 top-3 z-10 cursor-pointer rounded-lg border border-white/15 bg-navy-950/80 px-2.5 py-1 text-xs font-medium text-slate-300 backdrop-blur-sm transition hover:border-amber-300/50 hover:text-amber-300"
               onClick={() => setShowSilhouette(!showSilhouette)}
             >
-              {showSilhouette ? "Piilota siluetti" : "Näytä siluetti"}
+              {showSilhouette ? 'Piilota siluetti' : 'Näytä siluetti'}
             </button>
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -202,5 +206,5 @@ export default function ColregsPage() {
         </div>
       </section>
     </>
-  );
+  )
 }

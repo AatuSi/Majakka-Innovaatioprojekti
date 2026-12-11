@@ -15,12 +15,8 @@ export default function PublicQuizPage({ quizId }: { quizId: string }) {
         path: { quiz_id: quizId },
       })
 
-      if (result.error || !result.data) {
-        setError(
-          result.error
-            ? getApiErrorMessage(result)
-            : 'Tietovisaa ei löytynyt.',
-        )
+      if (result.error) {
+        setError(getApiErrorMessage(result))
         return
       }
 

@@ -66,7 +66,11 @@ const getQuestionTitle = (q: QuizQuestionRecord, index: number): string =>
 const getOptionLabel = (opt: QuizOptionRecord, index: number): string =>
   opt.text || opt.option_text || `Vaihtoehto ${index + 1}`
 
-function useCountUp(endValue: number, duration: number = 900, triggerKey: number = 0) {
+function useCountUp(
+  endValue: number,
+  duration: number = 900,
+  triggerKey: number = 0,
+) {
   const [count, setCount] = useState(0)
 
   useEffect(() => {
@@ -122,7 +126,9 @@ function QuizSummaryCard({
     <div className="flex items-center justify-between rounded-[14px] border border-[#2A374B] bg-[#1E2839] p-4 shadow-xl transition hover:border-[#1d90f4]/50">
       <div>
         <span className="text-xs text-[#718096]">{label}</span>
-        <div className="mt-1 text-xl font-bold text-white">{formattedValue}</div>
+        <div className="mt-1 text-xl font-bold text-white">
+          {formattedValue}
+        </div>
       </div>
       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1d90f4]/15 text-[#38bdf8]">
         <FontAwesomeIcon icon={icon} />
@@ -188,8 +194,12 @@ export default function AdminQuizzes() {
 
         if (!checkMounted()) return
 
-        const rawQuizzes: QuizRecord[] = quizzesRes?.ok ? await quizzesRes.json() : []
-        const rawAttempts: QuizAttemptRecord[] = attemptsRes?.ok ? await attemptsRes.json() : []
+        const rawQuizzes: QuizRecord[] = quizzesRes?.ok
+          ? await quizzesRes.json()
+          : []
+        const rawAttempts: QuizAttemptRecord[] = attemptsRes?.ok
+          ? await attemptsRes.json()
+          : []
 
         const enrichedQuizzes = await Promise.all(
           (Array.isArray(rawQuizzes) ? rawQuizzes : []).map(async (quiz) => {
@@ -199,20 +209,23 @@ export default function AdminQuizzes() {
             if (hasQuestionsWithOptions) return quiz
 
             try {
-              const detailRes = await fetch(`${baseUrl}/quizzes/${quiz.id}`, { headers })
+              const detailRes = await fetch(`${baseUrl}/quizzes/${quiz.id}`, {
+                headers,
+              })
               if (detailRes.ok) {
                 const detail = (await detailRes.json()) as QuizRecord
                 return { ...quiz, ...detail }
               }
-            } catch {
-            }
+            } catch {}
             return quiz
-          })
+          }),
         )
 
         if (!checkMounted()) return
 
-        const safeQuizzes = Array.isArray(enrichedQuizzes) ? enrichedQuizzes : []
+        const safeQuizzes = Array.isArray(enrichedQuizzes)
+          ? enrichedQuizzes
+          : []
         setQuizzes(safeQuizzes)
         setAttempts(Array.isArray(rawAttempts) ? rawAttempts : [])
         setSelectedQuizId((prev) => {
@@ -234,7 +247,7 @@ export default function AdminQuizzes() {
         addToast(getApiErrorMessage(err))
       }
     },
-    [addToast]
+    [addToast],
   )
 
   useEffect(() => {
@@ -246,7 +259,7 @@ export default function AdminQuizzes() {
   }, [loadQuizzesData])
 
   const quizzesById = useMemo(() => {
-    const map: Record<string, QuizRecord> = {}
+    const map: Record<string, QuizRecord | undefined> = {}
     for (const q of quizzes) {
       if (q.id) map[q.id] = q
     }
@@ -276,20 +289,25 @@ export default function AdminQuizzes() {
       }
 
       const responses = Array.isArray(att.responses) ? att.responses : []
-      const denom = fallbackQuestionCount > 0 ? fallbackQuestionCount : responses.length
+      const denom =
+        fallbackQuestionCount > 0 ? fallbackQuestionCount : responses.length
       if (denom <= 0) return null
 
       const correct = responses.reduce(
-        (sum, r) => (optionsCorrectness[r.selected_option_id] === true ? sum + 1 : sum),
-        0
+        (sum, r) =>
+          optionsCorrectness[r.selected_option_id] === true ? sum + 1 : sum,
+        0,
       )
       return (correct / denom) * 100
     },
-    [optionsCorrectness]
+    [optionsCorrectness],
   )
 
   const quizStatsById = useMemo(() => {
-    const statsMap: Record<string, { attemptsCount: number; avgAccuracy: number | null }> = {}
+    const statsMap: Record<
+      string,
+      { attemptsCount: number; avgAccuracy: number | null }
+    > = {}
 
     for (const quiz of quizzes) {
       const quizAttempts = attempts.filter((a) => a.quiz_id === quiz.id)
@@ -313,17 +331,19 @@ export default function AdminQuizzes() {
   const overallAccuracy = useMemo(() => {
     const allAttemptAccuracies = attempts
       .map((att) => {
-        const qCount = att.quiz_id
-          ? Array.isArray(quizzesById[att.quiz_id]?.questions)
-            ? quizzesById[att.quiz_id].questions!.length
-            : 0
-          : 0
+        const questions = att.quiz_id
+          ? quizzesById[att.quiz_id]?.questions
+          : undefined
+        const qCount = Array.isArray(questions) ? questions.length : 0
         return getAttemptAccuracy(att, qCount)
       })
       .filter((v): v is number => typeof v === 'number')
 
     if (allAttemptAccuracies.length === 0) return 0
-    return allAttemptAccuracies.reduce((a, b) => a + b, 0) / allAttemptAccuracies.length
+    return (
+      allAttemptAccuracies.reduce((a, b) => a + b, 0) /
+      allAttemptAccuracies.length
+    )
   }, [attempts, quizzesById, getAttemptAccuracy])
 
   const filteredQuizzes = useMemo(() => {
@@ -333,17 +353,21 @@ export default function AdminQuizzes() {
   }, [quizzes, searchQuery])
 
   const selectedQuiz = useMemo(
-    () => filteredQuizzes.find((q) => q.id === selectedQuizId) ?? filteredQuizzes[0] ?? null,
-    [filteredQuizzes, selectedQuizId]
+    () =>
+      filteredQuizzes.find((q) => q.id === selectedQuizId) ??
+      filteredQuizzes.at(0) ??
+      null,
+    [filteredQuizzes, selectedQuizId],
   )
 
   const totalQuestionsCount = useMemo(
     () =>
       quizzes.reduce(
-        (sum, quiz) => sum + (Array.isArray(quiz.questions) ? quiz.questions.length : 0),
-        0
+        (sum, quiz) =>
+          sum + (Array.isArray(quiz.questions) ? quiz.questions.length : 0),
+        0,
       ),
-    [quizzes]
+    [quizzes],
   )
 
   const scrollToQuestion = (questionId: string) => {
@@ -362,11 +386,15 @@ export default function AdminQuizzes() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2.5">
-            <FontAwesomeIcon icon={faClipboardList} className="text-xl text-[#38bdf8]" />
+            <FontAwesomeIcon
+              icon={faClipboardList}
+              className="text-xl text-[#38bdf8]"
+            />
             <h1 className="text-2xl font-bold text-white">Tietovisat</h1>
           </div>
           <p className="mt-1 text-xs text-[#718096]">
-            Tarkastele tietovisojen kysymykset, vastausvaihtoehdot ja suoritusten tarkkuus.
+            Tarkastele tietovisojen kysymykset, vastausvaihtoehdot ja
+            suoritusten tarkkuus.
           </p>
         </div>
 
@@ -428,7 +456,9 @@ export default function AdminQuizzes() {
             />
           </div>
 
-          <div className={`flex flex-col gap-2.5 overflow-y-auto ${themedScrollClass}`}>
+          <div
+            className={`flex flex-col gap-2.5 overflow-y-auto ${themedScrollClass}`}
+          >
             {isInitialLoading ? (
               <div className="rounded-xl border border-[#2A374B] bg-[#131B27]/80 p-4 text-center text-xs text-[#38bdf8]">
                 Ladataan tietovisoja...
@@ -440,8 +470,13 @@ export default function AdminQuizzes() {
             ) : (
               filteredQuizzes.map((quiz) => {
                 const isSelected = selectedQuiz?.id === quiz.id
-                const qCount = Array.isArray(quiz.questions) ? quiz.questions.length : 0
-                const st = quizStatsById[quiz.id] ?? { attemptsCount: 0, avgAccuracy: null }
+                const qCount = Array.isArray(quiz.questions)
+                  ? quiz.questions.length
+                  : 0
+                const st = quizStatsById[quiz.id] ?? {
+                  attemptsCount: 0,
+                  avgAccuracy: null,
+                }
 
                 return (
                   <button
@@ -466,7 +501,9 @@ export default function AdminQuizzes() {
                     <div className="flex items-center justify-between text-[11px] text-[#718096]">
                       <span>{st.attemptsCount} suoritusta</span>
                       <span>
-                        {st.avgAccuracy !== null ? `${st.avgAccuracy.toFixed(0)}% tarkkuus` : '—'}
+                        {st.avgAccuracy !== null
+                          ? `${st.avgAccuracy.toFixed(0)}% tarkkuus`
+                          : '—'}
                       </span>
                     </div>
                   </button>
@@ -494,7 +531,9 @@ export default function AdminQuizzes() {
                 </div>
 
                 {selectedQuiz.description && (
-                  <p className="mt-1 text-xs text-[#718096]">{selectedQuiz.description}</p>
+                  <p className="mt-1 text-xs text-[#718096]">
+                    {selectedQuiz.description}
+                  </p>
                 )}
 
                 {selectedQuestions.length > 1 && (
@@ -515,10 +554,13 @@ export default function AdminQuizzes() {
 
               {selectedQuestions.length === 0 ? (
                 <div className="rounded-xl border border-[#2A374B] bg-[#131B27]/60 p-4 text-xs text-[#718096]">
-                  Tässä tietovisassa ei ole kysymyksiä tai kysymyksiä ei palautettu.
+                  Tässä tietovisassa ei ole kysymyksiä tai kysymyksiä ei
+                  palautettu.
                 </div>
               ) : (
-                <div className={`flex flex-col gap-3 overflow-y-auto ${themedScrollClass}`}>
+                <div
+                  className={`flex flex-col gap-3 overflow-y-auto ${themedScrollClass}`}
+                >
                   {selectedQuestions.map((q, qIdx) => (
                     <div
                       key={q.id}

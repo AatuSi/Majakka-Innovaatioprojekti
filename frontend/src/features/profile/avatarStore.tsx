@@ -5,14 +5,18 @@ import { client } from '../../client/client.gen'
 import { useAuthUser } from '../../components/authUserStore'
 
 // The keys are what the backend stores in users.avatar_icon.
-export const avatarIcons = { user: faUser, 'graduation-cap': faGraduationCap } as const
+export const avatarIcons = {
+  user: faUser,
+  'graduation-cap': faGraduationCap,
+} as const
 export type AvatarIconName = keyof typeof avatarIcons
 
 // Same limits as the backend checks, so the user hears about them before uploading.
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024
 export const AVATAR_ACCEPT = 'image/png,image/jpeg,image/webp'
 
-export type Avatar = { kind: 'icon'; icon: IconDefinition } | { kind: 'image'; url: string }
+export type Avatar =
+  { kind: 'icon'; icon: IconDefinition } | { kind: 'image'; url: string }
 
 /**
  * URL of the account's uploaded picture, or null when there is none. The

@@ -3,7 +3,11 @@ import { useLocation, useNavigate } from '@tanstack/react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBell } from '@fortawesome/free-solid-svg-icons'
 import { useAuthUser } from '../../components/authUserStore'
-import { formatNotificationTime, refreshNotifications, useNotificationStore } from './notificationStore'
+import {
+  formatNotificationTime,
+  refreshNotifications,
+  useNotificationStore,
+} from './notificationStore'
 
 export default function NotificationBell() {
   const [open, setOpen] = useState(false)
@@ -35,7 +39,10 @@ export default function NotificationBell() {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
         setOpen(false)
       }
     }
@@ -72,7 +79,9 @@ export default function NotificationBell() {
         <div className="absolute inset-x-4 top-[5.5rem] z-40 overflow-hidden rounded-xl border border-[#2A3548] bg-[#0F1724] shadow-2xl sm:inset-x-auto sm:top-full sm:right-0 sm:mt-3 sm:w-80">
           <div className="flex items-center justify-between border-b border-[#2A3548] px-4 py-3">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-white">Ilmoitukset</span>
+              <span className="text-sm font-medium text-white">
+                Ilmoitukset
+              </span>
               {unreadCount > 0 && (
                 <span className="rounded-full border border-[#1D90F4]/30 bg-[#1D90F4]/15 px-2 py-0.5 text-[11px] font-semibold text-[#38bdf8]">
                   {unreadCount} uutta
@@ -105,17 +114,24 @@ export default function NotificationBell() {
                   <span
                     aria-hidden="true"
                     className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                      item.read ? 'bg-[#2A3548]' : 'bg-[#1D90F4] shadow-[0_0_8px_2px_rgba(29,144,244,0.6)]'
+                      item.read
+                        ? 'bg-[#2A3548]'
+                        : 'bg-[#1D90F4] shadow-[0_0_8px_2px_rgba(29,144,244,0.6)]'
                     }`}
                   />
                   <span className="flex-1">
-                    <span className={`block text-sm ${item.read ? 'text-[#c3cddb]' : 'font-medium text-white'}`}>
+                    <span
+                      className={`block text-sm ${item.read ? 'text-[#c3cddb]' : 'font-medium text-white'}`}
+                    >
                       {item.title}
                     </span>
                     <span className="mt-0.5 block text-xs font-light leading-relaxed text-[#9fb0c7]">
                       {item.description}
                     </span>
-                    <time dateTime={item.time} className="mt-1 block text-[11px] text-[#718096]">
+                    <time
+                      dateTime={item.time}
+                      className="mt-1 block text-[11px] text-[#718096]"
+                    >
                       {formatNotificationTime(item.time)}
                     </time>
                   </span>

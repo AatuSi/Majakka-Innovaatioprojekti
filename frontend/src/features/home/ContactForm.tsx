@@ -125,7 +125,7 @@ export default function ContactForm() {
   }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-     event.preventDefault()
+    event.preventDefault()
 
     const nextErrors = validate(values, rules)
     setErrors(nextErrors)
@@ -146,7 +146,7 @@ export default function ContactForm() {
     setSent(false)
     setErrorMessage('')
 
-     try {
+    try {
       await createContactMessage({
         body: {
           first_name: values.firstName,
@@ -163,9 +163,7 @@ export default function ContactForm() {
       setSubmitFailed(false)
       setSent(true)
     } catch {
-      setErrorMessage(
-        'Viestin lähettäminen epäonnistui. Yritä uudelleen.',
-      )
+      setErrorMessage('Viestin lähettäminen epäonnistui. Yritä uudelleen.')
     } finally {
       setIsSubmitting(false)
     }
@@ -319,12 +317,12 @@ export default function ContactForm() {
         )}
       </output>
       {errorMessage && (
-      <div
-        role="alert"
-        className="mt-4 rounded-xl border border-red-500/40 bg-red-500/20 p-3 text-center text-xs text-red-300"
-      >
-        {errorMessage}
-      </div>
+        <div
+          role="alert"
+          className="mt-4 rounded-xl border border-red-500/40 bg-red-500/20 p-3 text-center text-xs text-red-300"
+        >
+          {errorMessage}
+        </div>
       )}
     </>
   )

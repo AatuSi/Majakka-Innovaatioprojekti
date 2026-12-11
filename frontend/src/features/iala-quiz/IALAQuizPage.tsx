@@ -28,7 +28,7 @@ export default function IALAQuizPage() {
         setError('IALA-tietovisaa ei löytynyt.')
         return
       }
-    
+
       setQuiz(
         mapBackendQuiz(backendQuiz, {
           eyebrow: 'IALA-merenkulun merkintäjärjestelmä',
@@ -42,7 +42,7 @@ export default function IALAQuizPage() {
     void loadQuiz()
   }, [])
 
-    if (error) {
+  if (error) {
     return <p>{error}</p>
   }
 
@@ -51,19 +51,19 @@ export default function IALAQuizPage() {
   }
 
   return (
-      <QuizRunner
-        quiz={quiz}
-        resumeAttemptId={resume}
-        // A new resume link starts over from that attempt.
-        key={resume ?? 'new'}
-        relatedLink={
-          <Link
-            to="/COLREG-quiz"
-            className="rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white transition hover:border-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
-          >
-            Kokeile COLREG-tietovisaa
-          </Link>
-        }
-      />
+    <QuizRunner
+      quiz={quiz}
+      resumeAttemptId={resume}
+      // A new resume link starts over from that attempt.
+      key={resume ?? 'new'}
+      relatedLink={
+        <Link
+          to="/COLREG-quiz"
+          className="rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white transition hover:border-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+        >
+          Kokeile COLREG-tietovisaa
+        </Link>
+      }
+    />
   )
 }

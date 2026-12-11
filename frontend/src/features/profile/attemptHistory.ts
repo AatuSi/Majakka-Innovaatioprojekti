@@ -23,19 +23,24 @@ export function continuableAttempts(all: QuizAttemptHistoryItem[]) {
   for (const item of all) {
     if (isUnfinished(item)) continue
     const previous = latestFinishedStart.get(item.quiz_id)
-    if (!previous || item.created_at > previous) latestFinishedStart.set(item.quiz_id, item.created_at)
+    if (!previous || item.created_at > previous)
+      latestFinishedStart.set(item.quiz_id, item.created_at)
   }
 
   const latestUnfinished = new Map<string, QuizAttemptHistoryItem>()
   for (const item of all) {
     if (!isUnfinished(item)) continue
     const previous = latestUnfinished.get(item.quiz_id)
-    if (!previous || item.created_at > previous.created_at) latestUnfinished.set(item.quiz_id, item)
+    if (!previous || item.created_at > previous.created_at)
+      latestUnfinished.set(item.quiz_id, item)
   }
 
   return new Set(
     [...latestUnfinished.values()]
-      .filter((item) => item.created_at > (latestFinishedStart.get(item.quiz_id) ?? ''))
+      .filter(
+        (item) =>
+          item.created_at > (latestFinishedStart.get(item.quiz_id) ?? ''),
+      )
       .map((item) => item.id),
   )
 }
@@ -53,12 +58,14 @@ export function useAttemptHistory() {
   useEffect(() => {
     let cancelled = false
 
-    void getAttemptHistory({ query: { include_unfinished: true } }).then((result) => {
-      if (cancelled) return
-      if (result.error) setError(getApiErrorMessage(result))
-      else setAll(result.data)
-      setLoading(false)
-    })
+    void getAttemptHistory({ query: { include_unfinished: true } }).then(
+      (result) => {
+        if (cancelled) return
+        if (result.error) setError(getApiErrorMessage(result))
+        else setAll(result.data)
+        setLoading(false)
+      },
+    )
 
     return () => {
       cancelled = true
@@ -67,7 +74,9 @@ export function useAttemptHistory() {
 
   const continuable = continuableAttempts(all)
   const history = all.filter((item) => !isUnfinished(item))
-  const rows = all.filter((item) => !isUnfinished(item) || continuable.has(item.id))
+  const rows = all.filter(
+    (item) => !isUnfinished(item) || continuable.has(item.id),
+  )
 
   return { history, rows, loading, error }
 }
@@ -80,27 +89,43 @@ function averageImprovement(history: QuizAttemptHistoryItem[]) {
   const attemptsByQuiz = new Map<string, QuizAttemptHistoryItem[]>()
 
   for (const item of history) {
-    attemptsByQuiz.set(item.quiz_id, [...(attemptsByQuiz.get(item.quiz_id) ?? []), item])
+    attemptsByQuiz.set(item.quiz_id, [
+      ...(attemptsByQuiz.get(item.quiz_id) ?? []),
+      item,
+    ])
   }
 
   const changes = [...attemptsByQuiz.values()]
     .filter((attempts) => attempts.length > 1)
-    .map((attempts) => scoreRatio(attempts[0]) - scoreRatio(attempts[attempts.length - 1]))
+    .map(
+      (attempts) =>
+        scoreRatio(attempts[0]) - scoreRatio(attempts[attempts.length - 1]),
+    )
 
   if (changes.length === 0) return null
-  return Math.round((changes.reduce((acc, curr) => acc + curr, 0) / changes.length) * 100)
+  return Math.round(
+    (changes.reduce((acc, curr) => acc + curr, 0) / changes.length) * 100,
+  )
 }
 
 export function summarizeAttempts(history: QuizAttemptHistoryItem[]) {
   const totalScore = history.reduce((acc, curr) => acc + curr.score, 0)
-  const totalQuestions = history.reduce((acc, curr) => acc + curr.total_questions, 0)
+  const totalQuestions = history.reduce(
+    (acc, curr) => acc + curr.total_questions,
+    0,
+  )
   const passed = history.filter((item) => scoreRatio(item) >= PASS_RATIO).length
 
   return {
     completed: history.length,
-    accuracy: totalQuestions > 0 ? Math.round((totalScore / totalQuestions) * 100) : 0,
-    passRate: history.length > 0 ? Math.round((passed / history.length) * 100) : 0,
-    totalSeconds: history.reduce((acc, curr) => acc + (curr.duration_seconds ?? 0), 0),
+    accuracy:
+      totalQuestions > 0 ? Math.round((totalScore / totalQuestions) * 100) : 0,
+    passRate:
+      history.length > 0 ? Math.round((passed / history.length) * 100) : 0,
+    totalSeconds: history.reduce(
+      (acc, curr) => acc + (curr.duration_seconds ?? 0),
+      0,
+    ),
     improvement: averageImprovement(history),
   }
 }
@@ -119,12 +144,14 @@ export function useTopicResults(userId?: string) {
     if (!userId) return
     let cancelled = false
 
-    void listQuizResultsByTopic({ query: { user_id: userId } }).then((result) => {
-      if (cancelled) return
-      if (result.error) setError(getApiErrorMessage(result))
-      else setTopics(result.data)
-      setLoading(false)
-    })
+    void listQuizResultsByTopic({ query: { user_id: userId } }).then(
+      (result) => {
+        if (cancelled) return
+        if (result.error) setError(getApiErrorMessage(result))
+        else setTopics(result.data)
+        setLoading(false)
+      },
+    )
 
     return () => {
       cancelled = true
@@ -140,7 +167,8 @@ export function weakestTopic(topics: QuizTopicResult[]) {
 
   for (const topic of topics) {
     if (topic.accuracy === null || topic.accuracy === undefined) continue
-    if (!weakest || topic.accuracy < weakest.accuracy) weakest = { ...topic, accuracy: topic.accuracy }
+    if (!weakest || topic.accuracy < weakest.accuracy)
+      weakest = { ...topic, accuracy: topic.accuracy }
   }
 
   return weakest

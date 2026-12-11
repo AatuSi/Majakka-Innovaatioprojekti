@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     func,
@@ -47,9 +48,21 @@ class User(Base):
         default=UserRole.USER,
     )
     avatar_icon = Column(String(50), nullable=True)
+    # When the uploaded picture last changed; null when there is none.
     avatar_updated_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     attempts = relationship("QuizAttempt", back_populates="user", cascade="all, delete-orphan")
+    avatar = relationship("UserAvatar", uselist=False, cascade="all, delete-orphan")
+
+
+# Kept apart from users so that loading a user never loads the picture too.
+class UserAvatar(Base):
+    __tablename__ = "user_avatars"
+
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    image = Column(LargeBinary, nullable=False)
+    content_type = Column(String(100), nullable=False)
+    updated_at = Column(DateTime(timezone=True), nullable=False)
 
 
 class Quiz(Base):

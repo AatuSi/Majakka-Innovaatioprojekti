@@ -34,16 +34,28 @@ def list_attempts(
 # a UUID. Always the caller's own attempts, for admins too: this is the profile.
 @router.get("/history", response_model=list[schemas.QuizAttemptHistoryItem])
 def get_attempt_history(
+    include_unfinished: bool = False,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    return (
+    """Completed attempts, most recently active first. include_unfinished adds the
+    attempts that were started but not completed, so the profile can offer to continue them."""
+    # The latest of starting, answering and completing. GREATEST skips nulls,
+    # so it is never null: created_at is always set.
+    last_activity_at = func.greatest(
+        models.QuizAttempt.created_at,
+        func.max(models.QuizResponse.created_at),
+        models.QuizAttempt.completed_at,
+    )
+
+    query = (
         db.query(
             models.QuizAttempt.id,
             models.QuizAttempt.quiz_id,
             models.Quiz.name.label("quiz_name"),
             models.QuizAttempt.created_at,
             models.QuizAttempt.completed_at,
+            last_activity_at.label("last_activity_at"),
             models.QuizAttempt.duration_seconds,
             func.count(models.QuizResponse.id)
             .filter(models.QuizResponse.is_correct)
@@ -52,12 +64,15 @@ def get_attempt_history(
         )
         .join(models.Quiz, models.Quiz.id == models.QuizAttempt.quiz_id)
         .outerjoin(models.QuizResponse, models.QuizResponse.attempt_id == models.QuizAttempt.id)
-        .filter(
-            models.QuizAttempt.user_id == current_user.id,
-            models.QuizAttempt.completed_at.isnot(None),
-        )
-        .group_by(models.QuizAttempt.id, models.Quiz.id)
-        .order_by(models.QuizAttempt.completed_at.desc(), models.QuizAttempt.id)
+        .filter(models.QuizAttempt.user_id == current_user.id)
+    )
+
+    if not include_unfinished:
+        query = query.filter(models.QuizAttempt.completed_at.isnot(None))
+
+    return (
+        query.group_by(models.QuizAttempt.id, models.Quiz.id)
+        .order_by(last_activity_at.desc(), models.QuizAttempt.id)
         .all()
     )
 
