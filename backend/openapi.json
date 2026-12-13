@@ -2805,6 +2805,26 @@
             ],
             "title": "Answer Image Url"
           },
+          "light_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Code"
+          },
+          "light_display": {
+            "type": "string",
+            "enum": [
+              "before_answer",
+              "after_answer"
+            ],
+            "title": "Light Display",
+            "default": "after_answer"
+          },
           "position": {
             "type": "integer",
             "maximum": 2147483647.0,
@@ -3132,6 +3152,27 @@
             ],
             "title": "Answer Image Url"
           },
+          "light_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Code"
+          },
+          "light_display": {
+            "type": "string",
+            "enum": [
+              "before_answer",
+              "after_answer"
+            ],
+            "title": "Light Display",
+            "default": "after_answer"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/QuizQuestionOptionCreate"
@@ -3376,6 +3417,27 @@
             ],
             "title": "Answer Image Url"
           },
+          "light_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Code"
+          },
+          "light_display": {
+            "type": "string",
+            "enum": [
+              "before_answer",
+              "after_answer"
+            ],
+            "title": "Light Display",
+            "default": "after_answer"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -3490,6 +3552,33 @@
               }
             ],
             "title": "Answer Image Url"
+          },
+          "light_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Code"
+          },
+          "light_display": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "before_answer",
+                  "after_answer"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Display"
           }
         },
         "type": "object",

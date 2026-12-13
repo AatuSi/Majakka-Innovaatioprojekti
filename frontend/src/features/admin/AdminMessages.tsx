@@ -10,7 +10,8 @@ import {
 import ToastContainer from '../../components/Toast'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { getApiErrorMessage } from '../../api/errors'
-import { getAccessToken } from '../../api/config'
+import { listContactMessages } from '../../client'
+import type { ContactMessageResponse } from '../../client'
 
 interface ToastMessage {
   id: number
@@ -20,24 +21,24 @@ interface ToastMessage {
   duration: number
 }
 
-interface ContactMessageApiRecord {
-  id: string | number
-  first_name?: string | null
-  last_name?: string | null
-  email?: string | null
-  topic?: string | null
-  message?: string | null
-  created_at?: string | null
-}
-
 interface MessageItem {
   id: string
   fullName: string
   email: string
   subject: string
   body: string
-  createdAt?: string | null
+  createdAt: string
 }
+
+// The backend requires every field, so no fallbacks are needed here.
+const toMessageItem = (m: ContactMessageResponse): MessageItem => ({
+  id: m.id,
+  fullName: `${m.first_name} ${m.last_name}`,
+  email: m.email,
+  subject: m.topic,
+  body: m.message,
+  createdAt: m.created_at,
+})
 
 const formatMessageTime = (iso?: string | null): string => {
   if (!iso) return '—'
@@ -90,71 +91,29 @@ export default function AdminMessages() {
         setIsRefreshing(true)
       }
 
-      const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
-      const token = getAccessToken()
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      const result = await listContactMessages()
+      if (!checkMounted()) return
+
+      setIsInitialLoading(false)
+      if (options?.manual) {
+        setIsRefreshing(false)
       }
 
-      try {
-        const res = await fetch(`${baseUrl}/contact`, {
-          method: 'GET',
-          headers,
-        })
-        if (!checkMounted()) return
-
-        if (!res.ok) {
-          if (res.status === 401) {
-            throw new Error('Kirjautuminen vaaditaan tai istunto on vanhentunut (401).')
-          }
-          if (res.status === 403) {
-            throw new Error('Viestien lukeminen vaatii ylläpitäjän oikeudet (403).')
-          }
-          if (res.status === 405) {
-            throw new Error('Virheellinen HTTP-metodi /contact-reitille (405).')
-          }
-          throw new Error(`Yhteydenottoviestien haku epäonnistui (HTTP ${res.status}).`)
-        }
-
-        const rawData = (await res.json()) as unknown
-        const rawList: ContactMessageApiRecord[] = Array.isArray(rawData)
-          ? (rawData as ContactMessageApiRecord[])
-          : []
-
-        const normalized: MessageItem[] = rawList.map((m, idx) => {
-          const combinedName = [m.first_name, m.last_name].filter(Boolean).join(' ').trim()
-          const topicText = (m.topic || '').trim()
-
-          return {
-            id: String(m.id ?? `contact-${idx}`),
-            fullName: combinedName || 'Tuntematon lähettäjä',
-            email: (m.email || '').trim() || '—',
-            subject: topicText || 'Palautetta simulaattorista',
-            body: m.message || '',
-            createdAt: m.created_at,
-          }
-        })
-
-        setMessages(normalized)
-        setSelectedMessageId((prev) =>
-          prev && normalized.some((item) => item.id === prev) ? prev : null
+      if (result.error) {
+        addToast(
+          getApiErrorMessage(result, {
+            byStatus: { 403: 'Viestien lukeminen vaatii ylläpitäjän oikeudet.' },
+          })
         )
-
-        setIsInitialLoading(false)
-        if (options?.manual) {
-          setIsRefreshing(false)
-        }
-      } catch (err) {
-        if (!checkMounted()) return
-        setIsInitialLoading(false)
-        if (options?.manual) {
-          setIsRefreshing(false)
-        }
-        const mapped = getApiErrorMessage(err)
-        const fallback = err instanceof Error && err.message ? err.message : mapped
-        addToast(mapped === 'Jokin meni vikaan. Yritä uudelleen.' ? fallback : mapped)
+        return
       }
+
+      const normalized = result.data.map(toMessageItem)
+
+      setMessages(normalized)
+      setSelectedMessageId((prev) =>
+        prev && normalized.some((item) => item.id === prev) ? prev : null
+      )
     },
     [addToast]
   )
