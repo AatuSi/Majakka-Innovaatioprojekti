@@ -380,3 +380,73 @@ def test_delete_missing_question_returns_not_found(client):
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Question not found"
+
+
+def test_question_light_defaults_to_after_answer(client, created_question):
+    assert created_question["light_code"] is None
+    assert created_question["light_display"] == "after_answer"
+
+
+def test_create_question_with_light_code(client, created_quiz):
+    response = client.post(
+        f"/quizzes/{created_quiz['id']}/questions",
+        json={
+            "question_text": "Mikä loisto tämä on?",
+            "light_code": "Pv(6)+KV",
+            "light_display": "before_answer",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["light_code"] == "Pv(6)+KV"
+    assert response.json()["light_display"] == "before_answer"
+
+    public = client.get(f"/public/quizzes/{created_quiz['id']}")
+    question = public.json()["questions"][0]
+    assert question["light_code"] == "Pv(6)+KV"
+    assert question["light_display"] == "before_answer"
+
+
+def test_create_question_rejects_unknown_light_display(client, created_quiz):
+    response = client.post(
+        f"/quizzes/{created_quiz['id']}/questions",
+        json={"question_text": "Mikä loisto?", "light_display": "sometimes"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_update_question_light(client, created_question):
+    question_id = created_question["id"]
+
+    response = client.put(
+        f"/quiz-questions/{question_id}",
+        json={"light_code": "V(2) P", "light_display": "before_answer"},
+    )
+    assert response.status_code == 200
+    assert response.json()["light_code"] == "V(2) P"
+    assert response.json()["light_display"] == "before_answer"
+
+    # An explicit null clears the code but leaves the NOT NULL display alone.
+    response = client.put(
+        f"/quiz-questions/{question_id}",
+        json={"light_code": None, "light_display": None},
+    )
+    assert response.status_code == 200
+    assert response.json()["light_code"] is None
+    assert response.json()["light_display"] == "before_answer"
+
+
+def test_nested_quiz_create_keeps_question_light(client):
+    response = client.post(
+        "/quizzes",
+        json={
+            "name": "valot",
+            "questions": [{"question_text": "Mikä loisto?", "light_code": "Mo(A)"}],
+        },
+    )
+
+    assert response.status_code == 201
+    question = response.json()["questions"][0]
+    assert question["light_code"] == "Mo(A)"
+    assert question["light_display"] == "after_answer"

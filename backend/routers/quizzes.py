@@ -53,6 +53,8 @@ def create_quiz(quiz: schemas.QuizCreate, db: Session = Depends(get_db)):
             iala_light_id=question.iala_light_id,
             position=question.position,
             answer_image_url=question.answer_image_url,
+            light_code=question.light_code,
+            light_display=question.light_display,
         )
 
         for option in question.options:

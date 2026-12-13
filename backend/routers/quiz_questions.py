@@ -62,7 +62,9 @@ def create_question(quiz_id: UUID, question: schemas.QuizQuestionCreate, db: Ses
         topic=question.topic,
         iala_light_id=question.iala_light_id,
         position=question.position,
-        answer_image_url=question.answer_image_url
+        answer_image_url=question.answer_image_url,
+        light_code=question.light_code,
+        light_display=question.light_display,
     )
 
     for option in question.options:
@@ -108,6 +110,13 @@ def update_question(question_id: UUID, question: schemas.QuizQuestionUpdate, db:
 
     if "topic" in fields:
         db_question.topic = fields["topic"]
+
+    if "light_code" in fields:
+        db_question.light_code = fields["light_code"]
+
+    # light_display is NOT NULL, so an explicit null means "leave it alone".
+    if fields.get("light_display") is not None:
+        db_question.light_display = fields["light_display"]
 
     # position is NOT NULL, so an explicit null means "leave it alone".
     if fields.get("position") is not None:

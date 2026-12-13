@@ -1,3 +1,5 @@
+export type LightDisplay = 'before_answer' | 'after_answer'
+
 export interface QuizOption {
   id: string
   label: string
@@ -9,6 +11,10 @@ export interface QuizQuestion {
   /** Short context shown above the prompt, e.g. the light pattern being asked about. */
   hint?: string
   answerImageUrl?: string | null
+  /** IALA light code, e.g. "Pv(6)+KV" or "V(2) P", shown as an animated light. */
+  lightCode?: string
+  /** The light is shown, either before the question or after the answer, depending on the question */
+  lightDisplay?: LightDisplay
   options: QuizOption[]
 }
 
