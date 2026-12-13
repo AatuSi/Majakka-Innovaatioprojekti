@@ -303,6 +303,37 @@ BEGIN
         (question_id, 'Nopea (Np)', FALSE, 3),
         (question_id, 'Pitkä välkky (PVl)', FALSE, 4);
 
+    -- "Mikä loisto tämä on?": the light is shown with the question.
+    INSERT INTO quiz_questions (quiz_id, question_text, explanation, hint, position, light_code, light_display)
+    VALUES (
+        iala_quiz_id,
+        'Näet yöllä tämän valon. Mikä merkki on kyseessä?',
+        'Yhdeksän pikavilkkua ryhmässä on länsikardinaalin tunnus. Välähdysten määrä noudattaa kellotaulua: kello yhdeksän on lännessä. Kulje merkin länsipuolelta.',
+        'Kardinaalimerkit',
+        11,
+        'Pv(9)',
+        'before_answer'
+    )
+    RETURNING id INTO question_id;
+
+    INSERT INTO quiz_question_options (question_id, option_text, is_correct, position)
+    VALUES
+        (question_id, 'Itäkardinaali', FALSE, 1),
+        (question_id, 'Länsikardinaali', TRUE, 2),
+        (question_id, 'Eteläkardinaali', FALSE, 3),
+        (question_id, 'Eristetty vaaramerkki', FALSE, 4);
+
+    -- The light of each question, shown with the explanation after answering.
+    UPDATE quiz_questions SET light_code = 'V P'      WHERE quiz_id = iala_quiz_id AND position = 1;
+    UPDATE quiz_questions SET light_code = 'Pv'       WHERE quiz_id = iala_quiz_id AND position = 2;
+    UPDATE quiz_questions SET light_code = 'T'        WHERE quiz_id = iala_quiz_id AND position = 3;
+    UPDATE quiz_questions SET light_code = 'Pv(6)+KV' WHERE quiz_id = iala_quiz_id AND position = 4;
+    UPDATE quiz_questions SET light_code = 'Mo(A)'    WHERE quiz_id = iala_quiz_id AND position = 5;
+    UPDATE quiz_questions SET light_code = 'V(2)'     WHERE quiz_id = iala_quiz_id AND position = 6;
+    UPDATE quiz_questions SET light_code = 'V K'      WHERE quiz_id = iala_quiz_id AND position = 7;
+    UPDATE quiz_questions SET light_code = 'V(3)'     WHERE quiz_id = iala_quiz_id AND position = 8;
+    UPDATE quiz_questions SET light_code = 'Ka'       WHERE quiz_id = iala_quiz_id AND position = 10;
+
     INSERT INTO quizzes (name)
     VALUES ('COLREG-tietovisa')
     RETURNING id INTO colreg_quiz_id;
