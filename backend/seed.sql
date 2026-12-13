@@ -187,7 +187,7 @@ BEGIN
     INSERT INTO quiz_questions (quiz_id, question_text, explanation, hint, position)
     VALUES (
         iala_quiz_id, 
-        'Eteläkardinaalin loistotunnus on Np(6)+PVl. Miksi välähdyksiä on juuri kuusi?', 
+        'Eteläkardinaalin loistotunnus on Q(6)+LFl. Miksi välähdyksiä on juuri kuusi?', 
         'Kardinaalimerkkien välähdysmäärät noudattavat kellotaulua: kolme idässä (kello 3), kuusi etelässä (kello 6) ja yhdeksän lännessä (kello 9). Etelämerkin pitkä välkky erottaa sen läntisestä yhdeksän välähdyksen merkistä.',
         'Kardinaalimerkit',
         4
@@ -222,7 +222,7 @@ BEGIN
     VALUES (
         iala_quiz_id, 
         'Poijussa on kaksi mustaa palloa päällekkäin huippumerkkinä. Mikä merkki on kyseessä?', 
-        'Kaksi mustaa palloa päällekkäin on eristetyn vaaramerkin huippumerkki. Runko on musta-punainen vaakaraidallinen ja valo valkoinen ryhmävälkky Vl(2). Merkin ympärillä on turvallista vettä.',
+        'Kaksi mustaa palloa päällekkäin on eristetyn vaaramerkin huippumerkki. Runko on musta-punainen vaakaraidallinen ja valo valkoinen ryhmävälkky Fl(2). Merkin ympärillä on turvallista vettä.',
         'Eristetty vaaramerkki',
         6
     )
@@ -255,8 +255,8 @@ BEGIN
     INSERT INTO quiz_questions (quiz_id, question_text, explanation, hint, position)
     VALUES (
         iala_quiz_id, 
-        'Loiston tunnus on ''Vl(3) 7s''. Mitä se kertoo valon rytmistä?', 
-        'Suluissa oleva luku kertoo ryhmän välähdysten määrän ja perässä oleva aika koko jakson pituuden. Vl(3) 7s tarkoittaa siis kolmea nopeaa välähdystä, joiden jälkeen seuraa pimeä jakso, ja koko kuvio toistuu 7 sekunnin välein.', 
+        'Loiston tunnus on ''Fl(3) 7s''. Mitä se kertoo valon rytmistä?', 
+        'Suluissa oleva luku kertoo ryhmän välähdysten määrän ja perässä oleva aika koko jakson pituuden. Fl(3) 7s tarkoittaa siis kolmea nopeaa välähdystä, joiden jälkeen seuraa pimeä jakso, ja koko kuvio toistuu 7 sekunnin välein.', 
         'Loistojen rytmit',
         8
     )
@@ -298,10 +298,10 @@ BEGIN
 
     INSERT INTO quiz_question_options (question_id, option_text, is_correct, position)
     VALUES
-        (question_id, 'Välkkyvä (Vl)', FALSE, 1),
-        (question_id, 'Pimennetty (Pim)', TRUE, 2),
-        (question_id, 'Nopea (Np)', FALSE, 3),
-        (question_id, 'Pitkä välkky (PVl)', FALSE, 4);
+        (question_id, 'Välkkyvä (Fl)', FALSE, 1),
+        (question_id, 'Pimennetty (Oc)', TRUE, 2),
+        (question_id, 'Nopea (Q)', FALSE, 3),
+        (question_id, 'Pitkä välkky (LFl)', FALSE, 4);
 
     -- "Mikä loisto tämä on?": the light is shown with the question.
     INSERT INTO quiz_questions (quiz_id, question_text, explanation, hint, position, light_code, light_display)
@@ -311,7 +311,7 @@ BEGIN
         'Yhdeksän pikavilkkua ryhmässä on länsikardinaalin tunnus. Välähdysten määrä noudattaa kellotaulua: kello yhdeksän on lännessä. Kulje merkin länsipuolelta.',
         'Kardinaalimerkit',
         11,
-        'Pv(9)',
+        'Q(9)',
         'before_answer'
     )
     RETURNING id INTO question_id;
@@ -324,15 +324,15 @@ BEGIN
         (question_id, 'Eristetty vaaramerkki', FALSE, 4);
 
     -- The light of each question, shown with the explanation after answering.
-    UPDATE quiz_questions SET light_code = 'V P'      WHERE quiz_id = iala_quiz_id AND position = 1;
-    UPDATE quiz_questions SET light_code = 'Pv'       WHERE quiz_id = iala_quiz_id AND position = 2;
-    UPDATE quiz_questions SET light_code = 'T'        WHERE quiz_id = iala_quiz_id AND position = 3;
-    UPDATE quiz_questions SET light_code = 'Pv(6)+KV' WHERE quiz_id = iala_quiz_id AND position = 4;
+    UPDATE quiz_questions SET light_code = 'Fl R'     WHERE quiz_id = iala_quiz_id AND position = 1;
+    UPDATE quiz_questions SET light_code = 'Q'        WHERE quiz_id = iala_quiz_id AND position = 2;
+    UPDATE quiz_questions SET light_code = 'Iso'      WHERE quiz_id = iala_quiz_id AND position = 3;
+    UPDATE quiz_questions SET light_code = 'Q(6)+LFl' WHERE quiz_id = iala_quiz_id AND position = 4;
     UPDATE quiz_questions SET light_code = 'Mo(A)'    WHERE quiz_id = iala_quiz_id AND position = 5;
-    UPDATE quiz_questions SET light_code = 'V(2)'     WHERE quiz_id = iala_quiz_id AND position = 6;
-    UPDATE quiz_questions SET light_code = 'V K'      WHERE quiz_id = iala_quiz_id AND position = 7;
-    UPDATE quiz_questions SET light_code = 'V(3)'     WHERE quiz_id = iala_quiz_id AND position = 8;
-    UPDATE quiz_questions SET light_code = 'Ka'       WHERE quiz_id = iala_quiz_id AND position = 10;
+    UPDATE quiz_questions SET light_code = 'Fl(2)'    WHERE quiz_id = iala_quiz_id AND position = 6;
+    UPDATE quiz_questions SET light_code = 'Fl Y'     WHERE quiz_id = iala_quiz_id AND position = 7;
+    UPDATE quiz_questions SET light_code = 'Fl(3)'    WHERE quiz_id = iala_quiz_id AND position = 8;
+    UPDATE quiz_questions SET light_code = 'Oc'       WHERE quiz_id = iala_quiz_id AND position = 10;
 
     INSERT INTO quizzes (name)
     VALUES ('COLREG-tietovisa')
@@ -692,19 +692,19 @@ BEGIN
         (question_id, 'F', FALSE, 1),
         (question_id, 'Iso', TRUE, 2),
         (question_id, 'Oc', FALSE, 3),
-        (question_id, 'LFI', FALSE, 4);
+        (question_id, 'LFl', FALSE, 4);
 
     -- The light of each question in IALA-tietovisa 2, shown with the explanation after answering.
     -- Needs the light_code column from the IALA-quiz-lights branch.
-    UPDATE quiz_questions SET light_code = 'V V'    WHERE quiz_id = iala_quiz_id AND position = 1;
-    UPDATE quiz_questions SET light_code = 'Pv(9)'  WHERE quiz_id = iala_quiz_id AND position = 2;
-    UPDATE quiz_questions SET light_code = 'Pv'     WHERE quiz_id = iala_quiz_id AND position = 3;
-    UPDATE quiz_questions SET light_code = 'Pv(9)'  WHERE quiz_id = iala_quiz_id AND position = 4;
-    UPDATE quiz_questions SET light_code = 'Mo(A)'  WHERE quiz_id = iala_quiz_id AND position = 5;
-    UPDATE quiz_questions SET light_code = 'V(2)'   WHERE quiz_id = iala_quiz_id AND position = 6;
-    UPDATE quiz_questions SET light_code = 'V K'    WHERE quiz_id = iala_quiz_id AND position = 7;
-    UPDATE quiz_questions SET light_code = 'V(2+1)' WHERE quiz_id = iala_quiz_id AND position = 8;
-    UPDATE quiz_questions SET light_code = 'T'      WHERE quiz_id = iala_quiz_id AND position = 10;
+    UPDATE quiz_questions SET light_code = 'Fl G'    WHERE quiz_id = iala_quiz_id AND position = 1;
+    UPDATE quiz_questions SET light_code = 'Q(9)'    WHERE quiz_id = iala_quiz_id AND position = 2;
+    UPDATE quiz_questions SET light_code = 'Q'       WHERE quiz_id = iala_quiz_id AND position = 3;
+    UPDATE quiz_questions SET light_code = 'Q(9)'    WHERE quiz_id = iala_quiz_id AND position = 4;
+    UPDATE quiz_questions SET light_code = 'Mo(A)'   WHERE quiz_id = iala_quiz_id AND position = 5;
+    UPDATE quiz_questions SET light_code = 'Fl(2)'   WHERE quiz_id = iala_quiz_id AND position = 6;
+    UPDATE quiz_questions SET light_code = 'Fl Y'    WHERE quiz_id = iala_quiz_id AND position = 7;
+    UPDATE quiz_questions SET light_code = 'Fl(2+1)' WHERE quiz_id = iala_quiz_id AND position = 8;
+    UPDATE quiz_questions SET light_code = 'Iso'     WHERE quiz_id = iala_quiz_id AND position = 10;
 
     INSERT INTO quizzes (name)
     VALUES ('COLREG-tietovisa 2')

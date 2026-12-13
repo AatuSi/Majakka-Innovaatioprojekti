@@ -1,4 +1,4 @@
-// Reads an IALA light code, such as "Pv(6)+KV" or "V(2) P", into the timing
+// Reads an IALA light code, such as "Q(6)+LFl" or "Fl(2) R", into the timing
 // of its flashes. Shared by the light builder on the IALA page and the quizzes.
 
 export interface BuilderPattern {
@@ -15,9 +15,10 @@ const builderColors: Record<
   string,
   Pick<BuilderPattern, "color" | "colorLabel">
 > = {
-  P: { color: "#ef4444", colorLabel: "punainen" },
-  V: { color: "#22c55e", colorLabel: "vihreä" },
-  K: { color: "#f59e0b", colorLabel: "keltainen" },
+  R: { color: "#ef4444", colorLabel: "punainen" },
+  G: { color: "#22c55e", colorLabel: "vihreä" },
+  Y: { color: "#f59e0b", colorLabel: "keltainen" },
+  W: { color: "#f8fafc", colorLabel: "valkoinen" },
 };
 
 function quickPulses(count: number, includeLongFlash = false) {
@@ -54,50 +55,50 @@ function combinedGroupedPulses(firstGroup: number, secondGroup: number) {
 
 export function parseLightPattern(value: string): BuilderPattern | null {
   const normalized = value.trim().toUpperCase().replace(/\s+/g, " ");
-  const colorMatch = normalized.match(/\s+(P|V|K)$/);
+  const colorMatch = normalized.match(/\s+(R|G|Y|W)$/);
   const notation = (colorMatch
     ? normalized.slice(0, colorMatch.index).trim()
     : normalized
   ).replace(/\s/g, "");
   const color = colorMatch
     ? builderColors[colorMatch[1]]
-    : { color: "#f8fafc", colorLabel: "valkoinen" };
+    : builderColors.W;
   const base = { ...color, pulses: [] as Array<{ start: number; end: number }> };
 
-  if (notation === "KI") {
+  if (notation === "F") {
     return {
       ...base,
-      notation: "Ki",
+      notation: "F",
       name: "Kiinteä",
       period: 1,
       steady: true,
     };
   }
 
-  if (notation === "T") {
+  if (notation === "ISO") {
     return {
       ...base,
-      notation: "T",
+      notation: "Iso",
       name: "Tasarytmivalo",
       period: 2,
       pulses: [{ start: 0, end: 1 }],
     };
   }
 
-  if (notation === "KA") {
+  if (notation === "OC") {
     return {
       ...base,
-      notation: "Ka",
+      notation: "Oc",
       name: "Katkovalo",
       period: 3,
       pulses: [{ start: 0, end: 2.25 }],
     };
   }
 
-  if (notation === "KV") {
+  if (notation === "LFL") {
     return {
       ...base,
-      notation: "KV",
+      notation: "LFl",
       name: "Kestovilkku",
       period: 10,
       pulses: [{ start: 0, end: 2 }],
@@ -117,7 +118,7 @@ export function parseLightPattern(value: string): BuilderPattern | null {
     };
   }
 
-  const combinedQuickMatch = notation.match(/^PV\((\d{1,2})\)\+KV$/);
+  const combinedQuickMatch = notation.match(/^Q\((\d{1,2})\)\+LFL$/);
   if (combinedQuickMatch) {
     const count = Number(combinedQuickMatch[1]);
 
@@ -127,14 +128,14 @@ export function parseLightPattern(value: string): BuilderPattern | null {
 
     return {
       ...base,
-      notation: `Pv(${count})+KV`,
+      notation: `Q(${count})+LFl`,
       name: `${count} pikavilkkua ja kestovilkku`,
       period: count <= 3 ? 10 : 15,
       pulses: quickPulses(count, true),
     };
   }
 
-  const quickMatch = notation.match(/^PV(?:\((\d{1,2})\))?$/);
+  const quickMatch = notation.match(/^Q(?:\((\d{1,2})\))?$/);
   if (quickMatch) {
     const count = quickMatch[1] ? Number(quickMatch[1]) : 1;
 
@@ -146,14 +147,14 @@ export function parseLightPattern(value: string): BuilderPattern | null {
       count === 1 ? 1 : count === 3 ? 10 : count >= 6 ? 15 : count * 2;
     return {
       ...base,
-      notation: count === 1 ? "Pv" : `Pv(${count})`,
+      notation: count === 1 ? "Q" : `Q(${count})`,
       name: count === 1 ? "Jatkuva pikavilkku" : `Ryhmäpikavilkku (${count})`,
       period,
       pulses: quickPulses(count),
     };
   }
 
-  const combinedFlashMatch = notation.match(/^V\((\d{1,2})\+(\d{1,2})\)$/);
+  const combinedFlashMatch = notation.match(/^FL\((\d{1,2})\+(\d{1,2})\)$/);
   if (combinedFlashMatch) {
     const firstGroup = Number(combinedFlashMatch[1]);
     const secondGroup = Number(combinedFlashMatch[2]);
@@ -169,14 +170,14 @@ export function parseLightPattern(value: string): BuilderPattern | null {
 
     return {
       ...base,
-      notation: `V(${firstGroup}+${secondGroup})`,
+      notation: `Fl(${firstGroup}+${secondGroup})`,
       name: `Yhdistetty ryhmävilkkuvalo (${firstGroup}+${secondGroup})`,
       period: Math.max(7, (firstGroup + secondGroup) * 2 + 1),
       pulses: combinedGroupedPulses(firstGroup, secondGroup),
     };
   }
 
-  const flashMatch = notation.match(/^V(?:\((\d{1,2})\))?$/);
+  const flashMatch = notation.match(/^FL(?:\((\d{1,2})\))?$/);
   if (flashMatch) {
     const count = flashMatch[1] ? Number(flashMatch[1]) : 1;
 
@@ -186,7 +187,7 @@ export function parseLightPattern(value: string): BuilderPattern | null {
 
     return {
       ...base,
-      notation: count === 1 ? "V" : `V(${count})`,
+      notation: count === 1 ? "Fl" : `Fl(${count})`,
       name: count === 1 ? "Vilkkuvalo" : `Ryhmävilkkuvalo (${count})`,
       period: count === 1 ? 3 : count === 2 ? 5 : Math.max(7, count * 2),
       pulses: groupedPulses(count),

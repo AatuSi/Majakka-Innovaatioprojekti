@@ -3,7 +3,7 @@ import { lightPatternKeyframes, parseLightPattern } from './ialaLightPattern'
 
 /**
  * One animated IALA light that flashes in the rhythm and colour of its code,
- * for example "Pv(6)+KV" or "V(2) P". Used by the light builder on the IALA
+ * for example "Q(6)+LFl" or "Fl(2) R". Used by the light builder on the IALA
  * page and by the quizzes.
  */
 export default function IalaLightPreview({
