@@ -92,6 +92,55 @@ interface LightForm {
   configText: string
 }
 
+interface QuizOptionApi {
+  id: string
+  question_id?: string
+  option_text: string | null
+  is_correct: boolean
+  position: number
+  iala_light_id?: string | null
+}
+
+interface QuizQuestionApi {
+  id: string
+  quiz_id?: string
+  question_text: string | null
+  explanation?: string | null
+  answer_image_url?: string | null
+  hint?: string | null
+  position: number
+  iala_light_id?: string | null
+  options?: QuizOptionApi[]
+}
+
+interface QuizRow {
+  id: string
+  name: string | null
+  created_at: string
+  questions?: QuizQuestionApi[]
+}
+
+interface QuizResponseApi {
+  id: string
+  attempt_id?: string
+  question_id: string
+  selected_option_id: string
+}
+
+interface QuizAttemptRow {
+  id: string
+  user_id?: string | null
+  quiz_id?: string | null
+  username?: string | null
+  quiz_name?: string | null
+  score?: number | null
+  max_score?: number | null
+  passed?: boolean | null
+  completed_at?: string | null
+  created_at?: string | null
+  responses?: QuizResponseApi[]
+}
+
 interface QuizOptionForm {
   id?: string
   option_text: string
@@ -104,6 +153,7 @@ interface QuizQuestionForm {
   id?: string
   question_text: string
   explanation: string
+  answer_image_url: string
   hint: string
   position: number
   iala_light_id: string
@@ -542,6 +592,7 @@ export default function AdminDatabase() {
           id: q.id,
           question_text: q.question_text ?? '',
           explanation: q.explanation ?? '',
+          answer_image_url: q.answer_image_url ?? '',
           hint: q.hint ?? '',
           position: q.position ?? qIdx + 1,
           iala_light_id: q.iala_light_id ?? '',
@@ -558,6 +609,7 @@ export default function AdminDatabase() {
         {
           question_text: '',
           explanation: '',
+          answer_image_url: '',
           hint: '',
           position: 1,
           iala_light_id: '',
@@ -615,6 +667,7 @@ export default function AdminDatabase() {
           {
             question_text: '',
             explanation: '',
+            answer_image_url: '',
             hint: '',
             position: nextPos,
             iala_light_id: '',
@@ -829,6 +882,7 @@ export default function AdminDatabase() {
           return {
             question_text: q.question_text.trim(),
             explanation: q.explanation.trim() || null,
+            answer_image_url: q.answer_image_url.trim() || null,
             hint: q.hint.trim() || null,
             position: Number.isFinite(q.position) ? q.position : qIdx + 1,
             iala_light_id: q.iala_light_id.trim() || null,
@@ -881,6 +935,7 @@ export default function AdminDatabase() {
         const qPayload = {
           question_text: q.question_text.trim(),
           explanation: q.explanation.trim() || null,
+          answer_image_url: q.answer_image_url.trim() || null,
           hint: q.hint.trim() || null,
           position: Number.isFinite(q.position) ? q.position : qIdx + 1,
           iala_light_id: q.iala_light_id.trim() || null,
@@ -1786,6 +1841,23 @@ export default function AdminDatabase() {
                             }
                             placeholder="esim. IALA-A-alueella paapuurin (vasemman puolen) merkki on punainen tynnyripoiju punaisella valolla..."
                             className="max-h-48 w-full resize-y rounded-md border border-[#2A374B] bg-[#182130] px-3 py-2 leading-relaxed text-white placeholder-[#718096] outline-none focus:border-[#1d90f4] [scrollbar-color:#2A374B_#182130] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#2A374B] hover:[&::-webkit-scrollbar-thumb]:bg-[#3B4D68] [&::-webkit-scrollbar-track]:bg-[#182130]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="mb-1 block text-[11px] font-medium text-slate-300">
+                            Selityksen kuva (URL)
+                          </label>
+                          <input
+                            type="text"
+                            value={question.answer_image_url}
+                            onChange={(e) =>
+                              updateQuizQuestionField(qIndex, {
+                                answer_image_url: e.target.value,
+                              })
+                            }
+                            placeholder="esim. https://... tai /uploads/..."
+                            className="w-full rounded-md border border-[#2A374B] bg-[#182130] px-3 py-2 text-white placeholder-[#718096] outline-none focus:border-[#1d90f4]"
                           />
                         </div>
                       </div>

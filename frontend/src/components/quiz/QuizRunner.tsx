@@ -10,6 +10,8 @@ import {
   getAttempt,
 } from '../../client'
 import { useAuthUser } from '../authUserStore'
+import IalaLightPreview from '../IalaLightPreview'
+import { parseLightPattern } from '../ialaLightPattern'
 
 type Phase = 'intro' | 'active' | 'result'
 
@@ -37,6 +39,35 @@ function QuizLight({ color, index }: { color: string; index: number }) {
         boxShadow: `0 0 ${size * 1.2}px ${size * 0.6}px ${color}88`,
       }}
     />
+  )
+}
+
+/**
+ * The animated IALA light of a question on a dark background. Before the
+ * answer it carries no caption, so it does not give the answer away; after
+ * the answer it names the light.
+ */
+function QuestionLight({
+  code,
+  showCaption,
+}: {
+  code: string
+  showCaption: boolean
+}) {
+  const pattern = parseLightPattern(code)
+
+  return (
+    <figure className="overflow-hidden rounded-xl border border-white/10 bg-black">
+      <div className="flex min-h-40 items-center justify-center px-6 py-10">
+        <IalaLightPreview code={code} size={48} hideLabel={!showCaption} />
+      </div>
+      {showCaption && pattern ? (
+        <figcaption className="border-t border-white/10 px-4 py-2 text-center font-mono text-xs text-slate-400">
+          {pattern.notation} · {pattern.colorLabel} ·{' '}
+          {pattern.steady ? 'jatkuva' : `${pattern.period} s`}
+        </figcaption>
+      ) : null}
+    </figure>
   )
 }
 
@@ -481,6 +512,16 @@ export default function QuizRunner({
               </div>
 
               <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8">
+                {question.lightCode && question.lightDisplay === 'before_answer' ? (
+                  <div className="mb-6">
+                    <QuestionLight
+                      // A new question restarts the animation from the start.
+                      key={question.id}
+                      code={question.lightCode}
+                      showCaption={revealed}
+                    />
+                  </div>
+                ) : null}
                 <fieldset
                   role="radiogroup"
                   aria-labelledby={`question-${question.id}`}
@@ -594,6 +635,9 @@ export default function QuizRunner({
                       <p className="mt-2 text-sm leading-relaxed text-slate-300">
                         {currentAnswer?.explanation ?? 'Selitystä ei ole saatavilla.'}
                       </p>
+                      {question.lightCode && question.lightDisplay !== 'before_answer' ? (
+                        <QuestionLight code={question.lightCode} showCaption />
+                      ) : null}
                       {answerImageObjectUrl && answerImageObjectUrl.length > 0
                         ? <img className="mx-auto rounded-lg" src={answerImageObjectUrl} />
                         : null}

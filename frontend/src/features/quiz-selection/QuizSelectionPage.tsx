@@ -45,6 +45,25 @@ export default function QuizSelectionPage() {
           Valitse tietovisa, jonka haluat suorittaa.
         </p>
 
+        <Link
+          to="/live-quiz"
+          className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#1D90F4]/40 bg-[#1D90F4]/10 p-6 transition hover:border-[#1D90F4] hover:bg-[#1D90F4]/15"
+        >
+          <div>
+            <p className="text-xs uppercase tracking-widest text-[#1D90F4]">
+              Uutta · demo
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold">Livevisa</h2>
+            <p className="mt-1 text-sm text-slate-300">
+              Kilpaile ryhmän kanssa reaaliajassa: vastaa nopeasti ja nouse
+              tulostaululla.
+            </p>
+          </div>
+          <span className="rounded-lg bg-[#1D90F4] px-5 py-2 text-sm font-semibold text-white">
+            Pelaa
+          </span>
+        </Link>
+
         {quizzes.length === 0 ? (
           <p className="mt-8 text-slate-300">
             Tietovisoja ei löytynyt.
