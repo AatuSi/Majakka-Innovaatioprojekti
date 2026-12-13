@@ -392,18 +392,18 @@ def test_create_question_with_light_code(client, created_quiz):
         f"/quizzes/{created_quiz['id']}/questions",
         json={
             "question_text": "Mikä loisto tämä on?",
-            "light_code": "Pv(6)+KV",
+            "light_code": "Q(6)+LFl",
             "light_display": "before_answer",
         },
     )
 
     assert response.status_code == 201
-    assert response.json()["light_code"] == "Pv(6)+KV"
+    assert response.json()["light_code"] == "Q(6)+LFl"
     assert response.json()["light_display"] == "before_answer"
 
     public = client.get(f"/public/quizzes/{created_quiz['id']}")
     question = public.json()["questions"][0]
-    assert question["light_code"] == "Pv(6)+KV"
+    assert question["light_code"] == "Q(6)+LFl"
     assert question["light_display"] == "before_answer"
 
 
@@ -421,10 +421,10 @@ def test_update_question_light(client, created_question):
 
     response = client.put(
         f"/quiz-questions/{question_id}",
-        json={"light_code": "V(2) P", "light_display": "before_answer"},
+        json={"light_code": "Fl(2) R", "light_display": "before_answer"},
     )
     assert response.status_code == 200
-    assert response.json()["light_code"] == "V(2) P"
+    assert response.json()["light_code"] == "Fl(2) R"
     assert response.json()["light_display"] == "before_answer"
 
     # An explicit null clears the code but leaves the NOT NULL display alone.

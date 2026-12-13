@@ -45,7 +45,7 @@ type BuoyKind =
 
 const characteristics: Characteristic[] = [
   {
-    abbr: "Ki",
+    abbr: "F",
     name: "Kiinteä",
     animClass: "light-flash-fixed",
     color: "#f8fafc",
@@ -55,7 +55,7 @@ const characteristics: Characteristic[] = [
       "Tasainen, katkeamaton valo. Yksinkertaisin loistotyyppi — palaa jatkuvasti ilman katkoja. Käytetään johtoloistoissa ja joissain pienissä merkkiloistoissa, joissa pysyvä säde riittää.",
   },
   {
-    abbr: "V",
+    abbr: "Fl",
     name: "Vilkkuvalo",
     animClass: "light-flash-single",
     color: "#f8fafc",
@@ -65,7 +65,7 @@ const characteristics: Characteristic[] = [
       "Yksittäinen välähdys toistuu säännöllisin väliajoin, pimeys aina valoa pidempää. Yleisin loistotyyppi poijuissa ja merimerkkiloistoissa ympäri maailman.",
   },
   {
-    abbr: "V(2)",
+    abbr: "Fl(2)",
     name: "Ryhmävilkkuvalo (2)",
     animClass: "light-flash-group2",
     color: "#22c55e",
@@ -75,7 +75,7 @@ const characteristics: Characteristic[] = [
       "Kaksi nopeaa välähdystä peräkkäin, sitten pidempi pimeys. Ryhmävälkkyloistoja käytetään erottamaan vierekkäiset merkit toisistaan — ryhmän välähdysten lukumäärä on tunnistuksen avain.",
   },
   {
-    abbr: "V(2+1)",
+    abbr: "Fl(2+1)",
     name: "Yhdistetty ryhmävilkkuvalo",
     animClass: "light-flash-composite-group",
     color: "#ef4444",
@@ -85,7 +85,7 @@ const characteristics: Characteristic[] = [
       "Kaksi nopeaa välähdystä, selvästi pidempi välitauko ja vielä yksi välähdys ennen pimeää jaksoa. Ryhmien välinen tauko erottaa yhdistetyn ryhmävilkkuvalon tavallisesta kolmen välähdyksen ryhmästä.",
   },
   {
-    abbr: "T",
+    abbr: "Iso",
     name: "Tasarytmivalo",
     animClass: "light-flash-iso",
     color: "#f8fafc",
@@ -95,7 +95,7 @@ const characteristics: Characteristic[] = [
       "Yhtä pitkät valo- ja pimeäjaksot — valo palaa täsmälleen puolet ajasta ja sammuu puolet. Täydellisen tasapainoinen rytmi tekee tasarytmivaloista välittömästi tunnistettavan merellä.",
   },
   {
-    abbr: "Ka",
+    abbr: "Oc",
     name: "Katkovalo",
     animClass: "light-flash-occulting",
     color: "#f8fafc",
@@ -105,7 +105,7 @@ const characteristics: Characteristic[] = [
       "Vilkkuvalon vastakohta — valo palaa kauemmin kuin on pimeänä. Lyhyt pimennys katkaisee muuten tasaisen säteen. Käytetään yleisesti johtoloistoissa ja sektorivaroitusloistoissa.",
   },
   {
-    abbr: "Pv",
+    abbr: "Q",
     name: "Jatkuva pikavilkku",
     animClass: "light-flash-quick",
     color: "#f59e0b",
@@ -115,7 +115,7 @@ const characteristics: Characteristic[] = [
       "Pikavilkku, 50–60 välähdystä minuutissa. Korkea tahti luo tunnusomaisen kiireellisen luonteen, jota käytetään kardinaalimerkkiloistoissa osoittamaan, että nimetyllä puolella on turvallista navigointivettä.",
   },
   {
-    abbr: "KV",
+    abbr: "LFl",
     name: "Kestovilkku",
     animClass: "light-flash-longflash",
     color: "#f8fafc",
@@ -141,7 +141,7 @@ const buoyTypes: BuoyType[] = [
     name: "Lateraali — Paapuuri (IALA-A)",
     lights: ["#ef4444"],
     animClass: "light-flash-single",
-    char: "V P",
+    char: "Fl R",
     shape: "Tynnyri",
     kind: "port",
     description:
@@ -151,7 +151,7 @@ const buoyTypes: BuoyType[] = [
     name: "Lateraali — Styyrpuuri (IALA-A)",
     lights: ["#22c55e"],
     animClass: "light-flash-single",
-    char: "V V",
+    char: "Fl G",
     shape: "Kartio",
     kind: "starboard",
     description:
@@ -161,17 +161,17 @@ const buoyTypes: BuoyType[] = [
     name: "Kardinaali — Pohjoinen",
     lights: ["#f8fafc"],
     animClass: "light-flash-quick",
-    char: "Pv",
+    char: "Q",
     shape: "Pilari / Sauva",
     kind: "north",
     description:
-      "Kulje merkin POHJOISPUOLELTA. Musta-keltainen pilaripoiju kahdella ylöspäin osoittavalla kartiolla. Valkoinen pikavilkku (Pv) tai nopea pikavilkku (NPv). Kaksoiskartiohuippumerkki muistuttaa kirjainta P.",
+      "Kulje merkin POHJOISPUOLELTA. Musta-keltainen pilaripoiju kahdella ylöspäin osoittavalla kartiolla. Valkoinen pikavilkku (Q) tai nopea pikavilkku (VQ). Kaksoiskartiohuippumerkki muistuttaa kirjainta P.",
   },
   {
     name: "Kardinaali — Eteläinen",
     lights: ["#f8fafc"],
     animClass: "light-flash-cardinal-south",
-    char: "Pv(6)+KV",
+    char: "Q(6)+LFl",
     shape: "Pilari / Sauva",
     kind: "south",
     description:
@@ -181,7 +181,7 @@ const buoyTypes: BuoyType[] = [
     name: "Kardinaali — Itäinen",
     lights: ["#f8fafc"],
     animClass: "light-flash-cardinal-east",
-    char: "Pv(3)",
+    char: "Q(3)",
     shape: "Pilari / Sauva",
     kind: "east",
     description:
@@ -191,7 +191,7 @@ const buoyTypes: BuoyType[] = [
     name: "Kardinaali — Läntinen",
     lights: ["#f8fafc"],
     animClass: "light-flash-cardinal-west",
-    char: "Pv(9)",
+    char: "Q(9)",
     shape: "Pilari / Sauva",
     kind: "west",
     description:
@@ -201,7 +201,7 @@ const buoyTypes: BuoyType[] = [
     name: "Turvavesimerkki",
     lights: ["#ef4444", "#f8fafc"],
     animClass: "light-flash-morse-a",
-    char: "Mo(A) / KV / T",
+    char: "Mo(A) / LFl / Iso",
     shape: "Pallonmuotoinen",
     kind: "safe-water",
     description:
@@ -211,7 +211,7 @@ const buoyTypes: BuoyType[] = [
     name: "Erikoismerkki",
     lights: ["#f59e0b"],
     animClass: "light-flash-single",
-    char: "V K",
+    char: "Fl Y",
     shape: "Vaihteleva (X-huippumerkki)",
     kind: "special",
     description:
@@ -221,7 +221,7 @@ const buoyTypes: BuoyType[] = [
     name: "Eristetty vaaramerkki",
     lights: ["#ef4444", "#f8fafc"],
     animClass: "light-flash-group2",
-    char: "V(2)",
+    char: "Fl(2)",
     shape: "Pilari / Sauva",
     kind: "isolated-danger",
     description:
@@ -502,7 +502,7 @@ function BuoyCard({ b }: { b: BuoyType }) {
 }
 
 function LightBuilder() {
-  const [description, setDescription] = useState("Pv(6)+KV");
+  const [description, setDescription] = useState("Q(6)+LFl");
   const pattern = parseLightPattern(description);
 
   return (
@@ -520,12 +520,19 @@ function LightBuilder() {
             vaihtaa rytmiä ja väriä välittömästi merkinnän mukaan.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-slate-400">
-            Esimerkki: voit määrittää pikavilkkujen määrän merkinnällä{" "}
-            <span className="font-mono text-amber-300">Pv(n)</span> ja liittää
+            Yhdistetty ryhmävilkkuvalo kirjoitetaan muodossa{" "}
+            <span className="font-mono text-amber-300">Fl(n+n)</span>,
+            esimerkiksi{" "}
+            <span className="font-mono text-white">Fl(2+1)</span>. Numerot
+            määrittävät ensimmäisen ja toisen välähdysryhmän koon.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-slate-400">
+            Voit määrittää pikavilkkujen määrän merkinnällä{" "}
+            <span className="font-mono text-amber-300">Q(n)</span> ja liittää
             siihen erillisen kestovilkun plusmerkillä:{" "}
-            <span className="font-mono text-amber-300">Pv(n)+KV</span>.
+            <span className="font-mono text-amber-300">Q(n)+LFl</span>.
             Esimerkiksi{" "}
-            <span className="font-mono text-white">Pv(6)+KV</span> tarkoittaa
+            <span className="font-mono text-white">Q(6)+LFl</span> tarkoittaa
             kuutta pikavilkkua ja yhtä kestovilkkua.
           </p>
         </div>
@@ -558,7 +565,7 @@ function LightBuilder() {
               type="text"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="Esim. Pv(6)+KV"
+              placeholder="Esim. Q(6)+LFl"
               aria-describedby="light-pattern-help"
               className="mt-3 w-full rounded-xl border border-white/10 bg-[#091428] px-4 py-3.5 text-white outline-none transition placeholder:text-slate-600 focus:border-amber-300/60 focus:ring-2 focus:ring-amber-300/10"
             />
@@ -576,17 +583,17 @@ function LightBuilder() {
                 </p>
               ) : (
                 <p className="text-red-300">
-                  Merkintää ei tunnistettu. Kokeile esimerkiksi Pv(6)+KV.
+                  Merkintää ei tunnistettu. Kokeile esimerkiksi Q(6)+LFl.
                 </p>
               )}
               <p className="text-xs text-slate-500">
-                Värit: P punainen · V vihreä · K keltainen · ilman koodia
-                valkoinen
+                Värit: R punainen · G vihreä · Y keltainen · W tai ilman
+                koodia valkoinen
               </p>
             </div>
             <p className="mt-4 border-t border-white/10 pt-4 font-mono text-xs leading-relaxed text-slate-500">
-              Tuetut rytmit: Ki · Ka · T · V · V(n) · V(n+n) · Pv · Pv(n) ·
-              Pv(n)+KV · KV · Mo(A)
+              Tuetut rytmit: F · Oc · Iso · Fl · Fl(n) · Fl(n+n) · Q · Q(n) ·
+              Q(n)+LFl · LFl · Mo(A)
             </p>
           </div>
         </div>
@@ -635,7 +642,7 @@ export default function App() {
               { label: "Värivaihtoehdot", value: "4", sub: "Punainen · Vihreä · Valkoinen · Keltainen" },
               { label: "Kardinaalipisteet", value: "4", sub: "P · E · I · L" },
               { label: "IALA-alue", value: "1", sub: "Alue A" },
-              { label: "Loistotyypit", value: "12+", sub: "Ki · V · Ka · T · Pv · Mo …" },
+              { label: "Loistotyypit", value: "12+", sub: "F · Fl · Oc · Iso · Q · Mo …" },
             ].map((stat) => (
               <div key={stat.label} className="text-center">
                 <span className="block font-serif text-3xl font-semibold text-amber-300">
