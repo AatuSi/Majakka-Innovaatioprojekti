@@ -10,7 +10,7 @@ import {
   faEye,
   faEyeSlash,
 } from '@fortawesome/free-solid-svg-icons'
-import Toast from '../../components/Toast'
+import { Toast } from '../../components/Toast'
 import { showToast } from '../../components/toastStore'
 import { logoutUser, useAuthUser } from '../../components/authUserStore'
 import { getApiErrorMessage } from '../../api/errors'
