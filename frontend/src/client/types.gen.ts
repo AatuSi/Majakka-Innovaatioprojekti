@@ -313,6 +313,14 @@ export type PublicQuizQuestionResponse = {
      */
     answer_image_url?: string | null;
     /**
+     * Light Code
+     */
+    light_code?: string | null;
+    /**
+     * Light Display
+     */
+    light_display?: 'before_answer' | 'after_answer';
+    /**
      * Position
      */
     position?: number;
@@ -489,6 +497,14 @@ export type QuizQuestionCreate = {
      */
     answer_image_url?: string | null;
     /**
+     * Light Code
+     */
+    light_code?: string | null;
+    /**
+     * Light Display
+     */
+    light_display?: 'before_answer' | 'after_answer';
+    /**
      * Options
      */
     options?: Array<QuizQuestionOptionCreate>;
@@ -605,6 +621,14 @@ export type QuizQuestionResponse = {
      */
     answer_image_url?: string | null;
     /**
+     * Light Code
+     */
+    light_code?: string | null;
+    /**
+     * Light Display
+     */
+    light_display?: 'before_answer' | 'after_answer';
+    /**
      * Id
      */
     id: string;
@@ -654,6 +678,14 @@ export type QuizQuestionUpdate = {
      * Answer Image Url
      */
     answer_image_url?: string | null;
+    /**
+     * Light Code
+     */
+    light_code?: string | null;
+    /**
+     * Light Display
+     */
+    light_display?: 'before_answer' | 'after_answer' | null;
 };
 
 /**

@@ -1,12 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
-import {
-  Link,
-  notFound,
-  Outlet,
-  useLocation,
-  useNavigate,
-} from '@tanstack/react-router'
+import { useEffect, useMemo, useRef, useState  } from 'react'
+import type {KeyboardEvent} from 'react';
+import { Link, notFound, Outlet, useLocation, useNavigate } from '@tanstack/react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faUser,
@@ -27,7 +21,9 @@ import {
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import LighthouseMark from '#/components/LighthouseMark'
 import { getAccessToken } from '#/api/config'
+import { getMe } from '#/client'
 import { logoutUser, useAuthUser } from '#/components/authUserStore'
+import { getAvatarImageUrl } from '#/features/profile/avatarStore'
 
 interface PageSearchResult {
   id: string
@@ -37,7 +33,7 @@ interface PageSearchResult {
   icon: IconDefinition
 }
 
-const headerAvatarIcons: Record<string, IconDefinition | undefined> = {
+const headerAvatarIcons: Partial<Record<string, IconDefinition>> = {
   user: faUser,
   'graduation-cap': faGraduationCap,
 }
@@ -55,35 +51,26 @@ export default function AdminLayout() {
   const [searchOpen, setSearchOpen] = useState(false)
 
   const searchContainerRef = useRef<HTMLDivElement | null>(null)
-  const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
+  // The stored user can be stale, so refresh the header from the server.
   useEffect(() => {
     setCurrentUser(authUser)
+    if (!authUser) return
 
-    const token = getAccessToken()
-    const userId = authUser?.id
-    if (!token || !userId) return
+    let isMounted = true
 
-    void fetch(`${baseUrl}/users/${userId}`, {
-      headers: { Authorization: `Bearer ${token}` },
+    void getMe().then((result) => {
+      if (isMounted && result.data) setCurrentUser(result.data)
     })
-      .then(async (response) => {
-        if (!response.ok) return
-        const user = await response.json()
-        setCurrentUser((previous) =>
-          previous ? { ...previous, ...user } : user,
-        )
-      })
-      .catch(() => {})
-  }, [authUser, baseUrl])
+
+    return () => {
+      isMounted = false
+    }
+  }, [authUser])
 
   useEffect(() => {
     setAvatarImgFailed(false)
-  }, [
-    currentUser?.id,
-    currentUser?.avatar_icon,
-    currentUser?.avatar_updated_at,
-  ])
+  }, [currentUser?.id, currentUser?.avatar_icon, currentUser?.avatar_updated_at])
 
   useEffect(() => {
     if (!showLogoutConfirm) return
@@ -197,7 +184,7 @@ export default function AdminLayout() {
     return searchablePages.filter(
       (page) =>
         page.title.toLowerCase().includes(q) ||
-        page.subtitle.toLowerCase().includes(q),
+        page.subtitle.toLowerCase().includes(q)
     )
   }, [searchQuery])
 
@@ -222,7 +209,9 @@ export default function AdminLayout() {
     return null
   }
 
-  if (!getAccessToken() || authUser?.role !== 'admin') {
+  if (
+    !getAccessToken() || authUser?.role !== 'admin'
+  ) {
     throw notFound()
   }
 
@@ -241,18 +230,12 @@ export default function AdminLayout() {
   }
 
   const displayName =
-    [currentUser?.first_name, currentUser?.last_name]
-      .filter(Boolean)
-      .join(' ') ||
+    [currentUser?.first_name, currentUser?.last_name].filter(Boolean).join(' ') ||
     currentUser?.username ||
     'Käyttäjä'
 
   const avatarIconName = currentUser?.avatar_icon
-  const avatarUpdatedAt = currentUser?.avatar_updated_at
-  const uploadedAvatarUrl =
-    currentUser?.id && avatarUpdatedAt
-      ? `${baseUrl}/users/${currentUser.id}/avatar?v=${encodeURIComponent(String(avatarUpdatedAt))}`
-      : null
+  const uploadedAvatarUrl = getAvatarImageUrl(currentUser)
 
   const fallbackIcon =
     (avatarIconName && headerAvatarIcons[avatarIconName]) || faUser
@@ -267,10 +250,7 @@ export default function AdminLayout() {
         <div className="flex flex-col">
           <div className="flex h-16 shrink-0 items-center border-b border-[#2A374B] px-2">
             <div className="flex h-full w-full items-center justify-between overflow-hidden">
-              <Link
-                to="/"
-                className="flex items-center text-white overflow-hidden"
-              >
+              <Link to="/" className="flex items-center text-white overflow-hidden">
                 <div className="flex h-[42px] w-[42px] shrink-0 aspect-square items-center justify-center rounded-lg border border-[#1d90f4]/40 bg-[#1d90f4]/20 text-[#38bdf8]">
                   <LighthouseMark />
                 </div>
@@ -303,8 +283,7 @@ export default function AdminLayout() {
             {navLinks.map((item) => {
               const isActive =
                 item.to === '/profile'
-                  ? location.pathname === '/profile' ||
-                    location.pathname === '/profile/'
+                  ? location.pathname === '/profile' || location.pathname === '/profile/'
                   : location.pathname === item.to
 
               return (
@@ -456,9 +435,7 @@ export default function AdminLayout() {
                 )}
               </div>
               <div className="flex flex-col">
-                <span className="text-xs font-semibold text-white">
-                  {displayName}
-                </span>
+                <span className="text-xs font-semibold text-white">{displayName}</span>
               </div>
             </Link>
           </div>
@@ -481,16 +458,10 @@ export default function AdminLayout() {
             <div className="flex items-start justify-between border-b border-[#2A374B] pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-rose-500/25 bg-rose-500/10 text-rose-400">
-                  <FontAwesomeIcon
-                    icon={faRightFromBracket}
-                    className="text-sm"
-                  />
+                  <FontAwesomeIcon icon={faRightFromBracket} className="text-sm" />
                 </div>
                 <div>
-                  <h3
-                    id="logout-confirm-title"
-                    className="text-sm font-bold text-white"
-                  >
+                  <h3 id="logout-confirm-title" className="text-sm font-bold text-white">
                     Vahvista uloskirjautuminen
                   </h3>
                 </div>

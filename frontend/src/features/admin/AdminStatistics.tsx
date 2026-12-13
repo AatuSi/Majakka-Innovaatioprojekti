@@ -12,9 +12,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import ToastContainer from '../../components/Toast'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import { getApiErrorMessage } from '../../api/errors'
-import { getAccessToken } from '../../api/config'
-import { listUsers } from '../../client'
+import { attemptAccuracy, average, questionCount, useAdminData } from './useAdminData'
 
 interface ToastMessage {
   id: number
@@ -22,43 +20,6 @@ interface ToastMessage {
   color: string
   icon: IconDefinition
   duration: number
-}
-
-interface UserRecord {
-  id: string
-  created_at?: string | null
-}
-
-interface QuizOptionRecord {
-  id: string
-  is_correct: boolean
-}
-
-interface QuizQuestionRecord {
-  id: string
-  options?: QuizOptionRecord[]
-}
-
-interface QuizRecord {
-  id: string
-  name?: string | null
-  questions?: QuizQuestionRecord[]
-}
-
-interface QuizResponseRecord {
-  id: string
-  question_id: string
-  selected_option_id: string
-}
-
-interface QuizAttemptRecord {
-  id: string
-  quiz_id?: string | null
-  score?: number | null
-  max_score?: number | null
-  completed_at?: string | null
-  created_at?: string | null
-  responses?: QuizResponseRecord[]
 }
 
 interface TrendChartSectionProps {
@@ -126,10 +87,7 @@ function TrendLineChartCard({
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        filterRef.current &&
-        !filterRef.current.contains(event.target as Node)
-      ) {
+      if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
         setIsFilterOpen(false)
       }
     }
@@ -152,14 +110,12 @@ function TrendLineChartCard({
       let newDays = currentSpanDays
       if (e.deltaY < 0) {
         if (currentSpanDays > 100) newDays = Math.round(currentSpanDays * 0.75)
-        else if (currentSpanDays > 30)
-          newDays = Math.round(currentSpanDays * 0.8)
+        else if (currentSpanDays > 30) newDays = Math.round(currentSpanDays * 0.8)
         else if (currentSpanDays > 5) newDays = currentSpanDays - 3
         else newDays = Math.max(0, currentSpanDays - 1)
       } else {
         if (currentSpanDays >= 100) newDays = Math.round(currentSpanDays * 1.35)
-        else if (currentSpanDays >= 30)
-          newDays = Math.round(currentSpanDays * 1.25)
+        else if (currentSpanDays >= 30) newDays = Math.round(currentSpanDays * 1.25)
         else if (currentSpanDays >= 5) newDays = currentSpanDays + 3
         else newDays = currentSpanDays + 1
       }
@@ -200,9 +156,7 @@ function TrendLineChartCard({
     }
     setStartDate(val)
     if (endDate < val) {
-      onErrorToast(
-        'Loppupäivämäärä ei voi olla aikaisempi kuin alkupäivämäärä.',
-      )
+      onErrorToast('Loppupäivämäärä ei voi olla aikaisempi kuin alkupäivämäärä.')
     }
   }
 
@@ -214,9 +168,7 @@ function TrendLineChartCard({
     }
     setEndDate(val)
     if (val < startDate) {
-      onErrorToast(
-        'Loppupäivämäärä ei voi olla aikaisempi kuin alkupäivämäärä.',
-      )
+      onErrorToast('Loppupäivämäärä ei voi olla aikaisempi kuin alkupäivämäärä.')
     }
   }
 
@@ -225,10 +177,7 @@ function TrendLineChartCard({
 
   const startMs = new Date(startDate).getTime()
   const endMs = new Date(safeEndDate).getTime()
-  const totalDays = Math.max(
-    0,
-    Math.round((endMs - startMs) / (1000 * 60 * 60 * 24)),
-  )
+  const totalDays = Math.max(0, Math.round((endMs - startMs) / (1000 * 60 * 60 * 24)))
   const durationLabel = `${totalDays + 1} pv`
   const isSingleDay = totalDays === 0
 
@@ -252,8 +201,7 @@ function TrendLineChartCard({
 
   const rawPoints = Array.from({ length: pointsCount }).map((_, i) => {
     const currentMs =
-      startMs +
-      (isSingleDay ? 0 : (i / (pointsCount - 1 || 1)) * (endMs - startMs))
+      startMs + (isSingleDay ? 0 : (i / (pointsCount - 1 || 1)) * (endMs - startMs))
     const d = new Date(currentMs)
     const dayKey = formatLocalDate(d)
 
@@ -280,10 +228,7 @@ function TrendLineChartCard({
     x: isSingleDay ? 300 : chartXMin + (idx / (pointsCount - 1)) * chartWidth,
     y: Math.max(
       chartYTop,
-      Math.min(
-        chartYBottom,
-        chartYBottom - (item.count / maxCount) * chartHeight,
-      ),
+      Math.min(chartYBottom, chartYBottom - (item.count / maxCount) * chartHeight)
     ),
   }))
 
@@ -297,9 +242,7 @@ function TrendLineChartCard({
   const activePointIndex =
     hoveredTimestamp !== null && currentData.length > 0
       ? currentData.reduce((closestIdx, curr, idx, arr) => {
-          const prevDiff = Math.abs(
-            arr[closestIdx].timestamp - hoveredTimestamp,
-          )
+          const prevDiff = Math.abs(arr[closestIdx].timestamp - hoveredTimestamp)
           const currDiff = Math.abs(curr.timestamp - hoveredTimestamp)
           return currDiff < prevDiff ? idx : closestIdx
         }, 0)
@@ -308,9 +251,7 @@ function TrendLineChartCard({
   const getAxisTicks = () => {
     if (isSingleDay) {
       const d = new Date(startMs)
-      return [
-        `${d.getDate()}. ${finnishMonthsShort[d.getMonth()]} ${d.getFullYear()}`,
-      ]
+      return [`${d.getDate()}. ${finnishMonthsShort[d.getMonth()]} ${d.getFullYear()}`]
     }
     const tickCount = totalDays > 365 ? 5 : totalDays > 90 ? 4 : 3
     const ticks: string[] = []
@@ -352,18 +293,13 @@ function TrendLineChartCard({
           >
             <FontAwesomeIcon icon={faCalendarDays} className="text-[#38bdf8]" />
             <span>{durationLabel}</span>
-            <FontAwesomeIcon
-              icon={faFilter}
-              className="ml-0.5 text-[10px] text-[#718096]"
-            />
+            <FontAwesomeIcon icon={faFilter} className="ml-0.5 text-[10px] text-[#718096]" />
           </button>
 
           {isFilterOpen && (
             <div className="absolute top-full right-0 z-50 mt-2 flex w-72 flex-col gap-3 rounded-xl border border-[#2A374B] bg-[#131B27] p-4 shadow-2xl backdrop-blur-md">
               <div className="flex items-center justify-between border-b border-[#2A374B] pb-2">
-                <span className="text-xs font-semibold text-white">
-                  Aikavälin rajaus
-                </span>
+                <span className="text-xs font-semibold text-white">Aikavälin rajaus</span>
                 <span className="rounded-md border border-[#1d90f4]/30 bg-[#1d90f4]/15 px-2 py-0.5 text-[10px] font-semibold text-[#38bdf8]">
                   Yhteensä {durationLabel}
                 </span>
@@ -432,12 +368,9 @@ function TrendLineChartCard({
               const svgX = percentage * 600
               const closest = currentData.reduce(
                 (prev, curr) =>
-                  Math.abs(curr.x - svgX) < Math.abs(prev.x - svgX)
-                    ? curr
-                    : prev,
-                currentData[0],
+                  Math.abs(curr.x - svgX) < Math.abs(prev.x - svgX) ? curr : prev,
+                currentData[0]
               )
-
               setHoveredTimestamp(closest.timestamp)
             }}
           >
@@ -548,9 +481,7 @@ function TrendLineChartCard({
                     fill={`url(#${gradientId})`}
                   />
                   <path
-                    d={currentData
-                      .map((d, i) => `${i === 0 ? 'M' : 'L'} ${d.x} ${d.y}`)
-                      .join(' ')}
+                    d={currentData.map((d, i) => `${i === 0 ? 'M' : 'L'} ${d.x} ${d.y}`).join(' ')}
                     fill="none"
                     stroke="#38bdf8"
                     strokeWidth="2.5"
@@ -587,9 +518,7 @@ function TrendLineChartCard({
             <div
               className="pointer-events-none absolute -top-3 z-20 -translate-x-1/2 transform"
               style={{
-                left: isSingleDay
-                  ? '50%'
-                  : `${(currentData[activePointIndex].x / 600) * 100}%`,
+                left: isSingleDay ? '50%' : `${(currentData[activePointIndex].x / 600) * 100}%`,
               }}
             >
               <div className="rounded-md border border-[#2A374B] bg-[#182130] px-2.5 py-1 text-center whitespace-nowrap shadow-2xl">
@@ -597,8 +526,7 @@ function TrendLineChartCard({
                   {currentData[activePointIndex].fullDateStr}
                 </div>
                 <div className="text-[11px] font-bold text-[#38bdf8]">
-                  {currentData[activePointIndex].count.toLocaleString('fi-FI')}{' '}
-                  {unitLabel}
+                  {currentData[activePointIndex].count.toLocaleString('fi-FI')} {unitLabel}
                 </div>
               </div>
             </div>
@@ -623,18 +551,7 @@ const themedScrollClass =
   'pr-1.5 [scrollbar-width:thin] [scrollbar-color:#2A374B_transparent] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#131B27]/60 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border [&::-webkit-scrollbar-thumb]:border-[#1E2839] [&::-webkit-scrollbar-thumb]:bg-[#2A374B] hover:[&::-webkit-scrollbar-thumb]:bg-[#38bdf8]/60'
 
 export default function AdminStatistics() {
-  const [usersData, setUsersData] = useState<{ dateStr?: string | null }[]>([])
-  const [attemptsData, setAttemptsData] = useState<
-    { dateStr?: string | null }[]
-  >([])
-  const [quizzes, setQuizzes] = useState<QuizRecord[]>([])
-  const [attempts, setAttempts] = useState<QuizAttemptRecord[]>([])
-  const [optionsCorrectness, setOptionsCorrectness] = useState<
-    Record<string, boolean>
-  >({})
   const [quizSearch, setQuizSearch] = useState('')
-  const [isInitialLoading, setIsInitialLoading] = useState(true)
-  const [isRefreshing, setIsRefreshing] = useState(false)
   const [toasts, setToasts] = useState<ToastMessage[]>([])
 
   const addToast = useCallback((msg: string) => {
@@ -657,187 +574,28 @@ export default function AdminStatistics() {
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }
 
-  const fetchStatisticsData = useCallback(
-    async (options?: { manual?: boolean; isMounted?: () => boolean }) => {
-      const checkMounted = options?.isMounted ?? (() => true)
-      if (options?.manual) {
-        setIsRefreshing(true)
-      }
+  const { users, quizzes, attempts, isInitialLoading, isRefreshing, refresh } = useAdminData({
+    onError: addToast,
+  })
 
-      const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
-      const token = getAccessToken()
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      }
-
-      const enrichQuizzes = async (
-        rawQuizzes: QuizRecord[],
-      ): Promise<QuizRecord[]> => {
-        return Promise.all(
-          rawQuizzes.map(async (quiz) => {
-            const hasOptions =
-              Array.isArray(quiz.questions) &&
-              quiz.questions.every((q) => Array.isArray(q.options))
-            if (hasOptions) return quiz
-
-            try {
-              const res = await fetch(`${baseUrl}/quizzes/${quiz.id}`, {
-                headers,
-              })
-              if (res.ok) {
-                const detail = (await res.json()) as QuizRecord
-                return { ...quiz, ...detail }
-              }
-            } catch {}
-            return quiz
-          }),
-        )
-      }
-
-      const enrichAttempts = async (
-        rawAttempts: QuizAttemptRecord[],
-      ): Promise<QuizAttemptRecord[]> => {
-        return Promise.all(
-          rawAttempts.map(async (attempt) => {
-            if (Array.isArray(attempt.responses)) return attempt
-            try {
-              const res = await fetch(
-                `${baseUrl}/quiz-attempts/${attempt.id}/responses`,
-                {
-                  headers,
-                },
-              )
-              if (res.ok) {
-                const responses = (await res.json()) as QuizResponseRecord[]
-                return {
-                  ...attempt,
-                  responses: Array.isArray(responses) ? responses : [],
-                }
-              }
-            } catch {}
-            return { ...attempt, responses: [] }
-          }),
-        )
-      }
-
-      try {
-        const [usersResult, quizzesRes, attemptsRes] = await Promise.all([
-          listUsers().catch(() => null),
-          fetch(`${baseUrl}/quizzes`, { headers }).catch(() => null),
-          fetch(`${baseUrl}/quiz-attempts`, { headers }).catch(() => null),
-        ])
-
-        if (!checkMounted()) return
-
-        const usersList = Array.isArray(usersResult?.data)
-          ? (usersResult.data as UserRecord[])
-          : []
-        const rawQuizzesList: QuizRecord[] = quizzesRes?.ok
-          ? ((await quizzesRes.json()) as QuizRecord[])
-          : []
-        const rawAttemptsList: QuizAttemptRecord[] = attemptsRes?.ok
-          ? ((await attemptsRes.json()) as QuizAttemptRecord[])
-          : []
-
-        const quizzesList = Array.isArray(rawQuizzesList)
-          ? await enrichQuizzes(rawQuizzesList)
-          : []
-        const attemptsList = Array.isArray(rawAttemptsList)
-          ? await enrichAttempts(rawAttemptsList)
-          : []
-
-        if (!checkMounted()) return
-
-        const correctnessMap: Record<string, boolean> = {}
-        for (const quiz of quizzesList) {
-          for (const q of quiz.questions ?? []) {
-            for (const opt of q.options ?? []) {
-              if (opt.id) correctnessMap[opt.id] = Boolean(opt.is_correct)
-            }
-          }
-        }
-
-        setUsersData(usersList.map((u) => ({ dateStr: u.created_at })))
-        setAttemptsData(
-          attemptsList.map((a) => ({
-            dateStr: a.completed_at || a.created_at,
-          })),
-        )
-        setQuizzes(quizzesList)
-        setAttempts(attemptsList)
-        setOptionsCorrectness(correctnessMap)
-
-        setIsInitialLoading(false)
-        if (options?.manual) {
-          setIsRefreshing(false)
-        }
-      } catch (err) {
-        if (!checkMounted()) return
-        setIsInitialLoading(false)
-        if (options?.manual) {
-          setIsRefreshing(false)
-        }
-        addToast(getApiErrorMessage(err))
-      }
-    },
-    [addToast],
-  )
-
-  useEffect(() => {
-    let isMounted = true
-    const handler = setTimeout(() => {
-      void fetchStatisticsData({ isMounted: () => isMounted })
-    }, 250)
-
-    return () => {
-      isMounted = false
-      clearTimeout(handler)
-    }
-  }, [fetchStatisticsData])
-
-  const getAttemptAccuracy = useCallback(
-    (att: QuizAttemptRecord, fallbackQuestionCount: number): number | null => {
-      if (
-        typeof att.score === 'number' &&
-        typeof att.max_score === 'number' &&
-        att.max_score > 0
-      ) {
-        return (att.score / att.max_score) * 100
-      }
-
-      const responses = Array.isArray(att.responses) ? att.responses : []
-      const denom =
-        fallbackQuestionCount > 0 ? fallbackQuestionCount : responses.length
-      if (denom <= 0) return null
-
-      const correct = responses.reduce(
-        (sum, r) =>
-          optionsCorrectness[r.selected_option_id] === true ? sum + 1 : sum,
-        0,
-      )
-      return (correct / denom) * 100
-    },
-    [optionsCorrectness],
+  const usersData = useMemo(() => users.map((u) => ({ dateStr: u.created_at })), [users])
+  const attemptsData = useMemo(
+    () => attempts.map((a) => ({ dateStr: a.completed_at || a.created_at })),
+    [attempts],
   )
 
   const quizBreakdown = useMemo(() => {
     const qFilter = quizSearch.trim().toLowerCase()
     return quizzes
-      .filter(
-        (quiz) => !qFilter || (quiz.name || '').toLowerCase().includes(qFilter),
-      )
+      .filter((quiz) => !qFilter || (quiz.name || '').toLowerCase().includes(qFilter))
       .map((quiz) => {
         const quizAttempts = attempts.filter((a) => a.quiz_id === quiz.id)
-        const qCount = Array.isArray(quiz.questions) ? quiz.questions.length : 0
-        const accuracies = quizAttempts
-          .map((att) => getAttemptAccuracy(att, qCount))
-          .filter((v): v is number => typeof v === 'number')
-
-        const avgAccuracy =
-          accuracies.length > 0
-            ? accuracies.reduce((a, b) => a + b, 0) / accuracies.length
-            : null
+        const qCount = questionCount(quiz)
+        const avgAccuracy = average(
+          quizAttempts
+            .map((att) => attemptAccuracy(att, qCount))
+            .filter((v): v is number => v !== null),
+        )
 
         return {
           id: quiz.id,
@@ -848,7 +606,7 @@ export default function AdminStatistics() {
         }
       })
       .sort((a, b) => b.attemptsCount - a.attemptsCount)
-  }, [quizzes, attempts, quizSearch, getAttemptAccuracy])
+  }, [quizzes, attempts, quizSearch])
 
   return (
     <div className="relative flex flex-col gap-6 p-8">
@@ -857,21 +615,17 @@ export default function AdminStatistics() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2.5">
-            <FontAwesomeIcon
-              icon={faChartBar}
-              className="text-xl text-[#38bdf8]"
-            />
+            <FontAwesomeIcon icon={faChartBar} className="text-xl text-[#38bdf8]" />
             <h1 className="text-2xl font-bold text-white">Tilastot</h1>
           </div>
           <p className="mt-1 text-xs text-[#718096]">
-            Rekisteröityneiden käyttäjien ja suoritusten aikasarjat sekä
-            visakohtainen vertailu.
+            Rekisteröityneiden käyttäjien ja suoritusten aikasarjat sekä visakohtainen vertailu.
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => void fetchStatisticsData({ manual: true })}
+          onClick={() => void refresh()}
           disabled={isRefreshing || isInitialLoading}
           className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-[#2A374B] bg-[#182130] px-3.5 py-2 text-xs font-medium text-white transition hover:border-[#1d90f4] disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -914,8 +668,7 @@ export default function AdminStatistics() {
               Visakohtainen tarkkuus ja suoritukset
             </h2>
             <p className="mt-0.5 text-xs text-[#718096]">
-              Vertaa tietovisojen suoritusten määrää ja keskimääräistä
-              onnistumisprosenttia
+              Vertaa tietovisojen suoritusten määrää ja keskimääräistä onnistumisprosenttia
             </p>
           </div>
 
@@ -934,9 +687,7 @@ export default function AdminStatistics() {
           </div>
         </div>
 
-        <div
-          className={`flex flex-col gap-3 overflow-y-auto ${themedScrollClass}`}
-        >
+        <div className={`flex flex-col gap-3 overflow-y-auto ${themedScrollClass}`}>
           {isInitialLoading ? (
             <div className="rounded-xl border border-[#2A374B] bg-[#131B27]/80 p-4 text-center text-xs text-[#38bdf8]">
               Lasketaan visakohtaisia tilastoja...
@@ -948,9 +699,7 @@ export default function AdminStatistics() {
           ) : (
             quizBreakdown.map((item) => {
               const widthPercent =
-                item.avgAccuracy !== null
-                  ? Math.max(0, Math.min(100, item.avgAccuracy))
-                  : 0
+                item.avgAccuracy !== null ? Math.max(0, Math.min(100, item.avgAccuracy)) : 0
 
               return (
                 <div
@@ -958,18 +707,13 @@ export default function AdminStatistics() {
                   className="rounded-xl border border-[#2A374B] bg-[#131B27]/80 p-4"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-white">
-                      {item.name}
-                    </span>
+                    <span className="font-semibold text-white">{item.name}</span>
                     <div className="flex items-center gap-3 text-[11px]">
                       <span className="text-[#718096]">
-                        {item.attemptsCount} suoritusta · {item.questionCount}{' '}
-                        kysymyksiä
+                        {item.attemptsCount} suoritusta · {item.questionCount} kysymyksiä
                       </span>
                       <span className="font-semibold text-[#38bdf8]">
-                        {item.avgAccuracy !== null
-                          ? `${item.avgAccuracy.toFixed(1)}%`
-                          : '—'}
+                        {item.avgAccuracy !== null ? `${item.avgAccuracy.toFixed(1)}%` : '—'}
                       </span>
                     </div>
                   </div>
