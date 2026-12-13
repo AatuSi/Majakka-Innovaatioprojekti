@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react'
 
 /**
  * Page title block shared by the content pages: amber eyebrow, serif heading
@@ -9,9 +9,9 @@ export default function PageHero({
   title,
   children,
 }: {
-  eyebrow: string;
-  title: string;
-  children?: ReactNode;
+  eyebrow: string
+  title: string
+  children?: ReactNode
 }) {
   return (
     <section className="relative overflow-hidden px-6 pb-16 pt-20 sm:pt-28">
@@ -29,5 +29,5 @@ export default function PageHero({
         {children && <p className="mt-6 text-lg text-slate-300">{children}</p>}
       </div>
     </section>
-  );
+  )
 }

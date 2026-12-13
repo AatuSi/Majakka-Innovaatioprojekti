@@ -25,7 +25,6 @@ export default function QuizSelectionPage() {
     void loadQuizzes()
   }, [])
 
-
   if (error) {
     return <p className="p-8 text-red-300">{error}</p>
   }
@@ -51,12 +50,12 @@ export default function QuizSelectionPage() {
         >
           <div>
             <p className="text-xs uppercase tracking-widest text-[#1D90F4]">
-              Uutta · demo
+              Uutta · moninpeli
             </p>
             <h2 className="mt-1 text-2xl font-semibold">Livevisa</h2>
             <p className="mt-1 text-sm text-slate-300">
-              Kilpaile ryhmän kanssa reaaliajassa: vastaa nopeasti ja nouse
-              tulostaululla.
+              Kilpaile ryhmän kanssa reaaliajassa: liity PIN-koodilla, vastaa
+              nopeasti ja nouse tulostaululla.
             </p>
           </div>
           <span className="rounded-lg bg-[#1D90F4] px-5 py-2 text-sm font-semibold text-white">
@@ -65,9 +64,7 @@ export default function QuizSelectionPage() {
         </Link>
 
         {quizzes.length === 0 ? (
-          <p className="mt-8 text-slate-300">
-            Tietovisoja ei löytynyt.
-          </p>
+          <p className="mt-8 text-slate-300">Tietovisoja ei löytynyt.</p>
         ) : (
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             {quizzes.map((quiz) => {

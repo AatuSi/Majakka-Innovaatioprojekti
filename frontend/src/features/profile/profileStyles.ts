@@ -18,7 +18,8 @@ export const gridStyle = {
 export const card =
   'rounded-xl border border-[#2A3548] bg-[#1E2839]/80 shadow-2xl backdrop-blur-md'
 
-export const insetPanel = 'rounded-lg border border-[#2A3548]/60 bg-[#182130]/60'
+export const insetPanel =
+  'rounded-lg border border-[#2A3548]/60 bg-[#182130]/60'
 
 export const eyebrow = 'text-xs uppercase tracking-widest text-[#1D90F4]'
 
@@ -26,7 +27,8 @@ export const sectionTitle = 'text-2xl font-light text-white'
 
 export const sectionIntro = 'mt-1 text-sm font-light text-[#9fb0c7]'
 
-export const label = 'block text-xs font-semibold uppercase tracking-wider text-[#9fb0c7]'
+export const label =
+  'block text-xs font-semibold uppercase tracking-wider text-[#9fb0c7]'
 
 export const input =
   'w-full rounded-lg border border-[#2A3548] bg-[#0F1724] px-4 py-3 text-sm text-white placeholder:text-[#718096] outline-none transition focus:border-[#1D90F4] focus:ring-1 focus:ring-[#1D90F4]/40'

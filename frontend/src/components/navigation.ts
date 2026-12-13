@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import type { MouseEvent } from 'react'
 
 /**
  * A link to the page you are already on does nothing visible: the router
@@ -12,7 +12,7 @@ import type { MouseEvent } from "react";
 export function scrollIfAlreadyHere(
   event: MouseEvent,
   pathname: string,
-  hash = "",
+  hash = '',
 ) {
   // Leave clicks that open a new tab or window to the browser.
   if (
@@ -22,26 +22,26 @@ export function scrollIfAlreadyHere(
     event.ctrlKey ||
     event.shiftKey
   ) {
-    return;
+    return
   }
 
-  const current = window.location;
+  const current = window.location
   const samePath =
-    trimTrailingSlash(current.pathname) === trimTrailingSlash(pathname);
+    trimTrailingSlash(current.pathname) === trimTrailingSlash(pathname)
 
   if (!samePath || current.search || current.hash.slice(1) !== hash) {
-    return;
+    return
   }
 
-  event.preventDefault();
+  event.preventDefault()
 
   if (hash) {
-    document.getElementById(hash)?.scrollIntoView();
+    document.getElementById(hash)?.scrollIntoView()
   } else {
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0)
   }
 }
 
 function trimTrailingSlash(path: string) {
-  return path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
+  return path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path
 }

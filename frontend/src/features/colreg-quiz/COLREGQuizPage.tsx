@@ -28,21 +28,21 @@ export default function COLREGQuizPage() {
         setError('COLREG-tietovisaa ei löytynyt.')
         return
       }
-    
+
       setQuiz(
         mapBackendQuiz(backendQuiz, {
           eyebrow: 'Meriteiden säännöt — COLREG',
           description:
             'Testaa, tunnistatko alusten kulkuvalot ja tiedätkö kumpi alus väistää.',
           accentLights: ['#ef4444', '#22c55e', '#f8fafc'],
-        })
+        }),
       )
     }
 
     void loadQuiz()
   }, [])
 
-    if (error) {
+  if (error) {
     return <p>{error}</p>
   }
 

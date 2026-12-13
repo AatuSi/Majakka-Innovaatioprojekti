@@ -1,8 +1,9 @@
-// Question bank for the live quiz demo, copied from the IALA and COLREG
-// quizzes. Unlike the questions players receive (PublicQuestion), these
-// include the correct answer, so in the real version they stay on the server.
+// Question bank for the practice game against bots, copied from the IALA and
+// COLREG quizzes so that practising works without the backend. A real game
+// gets its questions from the database instead (backend/live_quiz/questions.py)
+// and, unlike here, keeps the correct answers on the server.
 
-import type { PublicOption, QuizSet } from './types'
+import type { PublicOption, QuizChoice } from './types'
 
 export interface ServerQuestion {
   id: string
@@ -337,10 +338,17 @@ function shuffle<T>(items: T[]): T[] {
   return copy
 }
 
-/** A random set of questions for one game; "mixed" takes half from each quiz. */
-export function pickQuestions(set: QuizSet): ServerQuestion[] {
-  if (set === 'iala') return shuffle(ialaQuestions).slice(0, QUESTIONS_PER_GAME)
-  if (set === 'colreg')
+/** The quizzes the practice game offers; picking none mixes the two. */
+export const practiceQuizChoices: QuizChoice[] = [
+  { id: 'iala', name: 'IALA', questionCount: ialaQuestions.length },
+  { id: 'colreg', name: 'COLREG', questionCount: colregQuestions.length },
+]
+
+/** A random set of questions for one game; a mix takes half from each quiz. */
+export function pickQuestions(quizId: string | null): ServerQuestion[] {
+  if (quizId === 'iala')
+    return shuffle(ialaQuestions).slice(0, QUESTIONS_PER_GAME)
+  if (quizId === 'colreg')
     return shuffle(colregQuestions).slice(0, QUESTIONS_PER_GAME)
 
   const half = QUESTIONS_PER_GAME / 2

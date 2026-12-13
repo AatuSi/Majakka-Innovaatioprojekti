@@ -96,10 +96,7 @@ export default function LoginPage() {
         throwOnError: true,
       })
 
-      loginUser(  
-        response.data.access_token,
-        response.data.user
-      );
+      loginUser(response.data.access_token, response.data.user)
       setSuccessState({
         isOpen: true,
         mode,
@@ -220,7 +217,9 @@ export default function LoginPage() {
                     htmlFor="username"
                     className="mb-2 block text-base font-medium text-white"
                   >
-                    {isSignIn ? 'Käyttäjätunnus tai sähköposti' : 'Käyttäjätunnus'}
+                    {isSignIn
+                      ? 'Käyttäjätunnus tai sähköposti'
+                      : 'Käyttäjätunnus'}
                   </label>
                   <input
                     id="username"

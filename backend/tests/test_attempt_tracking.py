@@ -200,6 +200,53 @@ def test_history_skips_unfinished_attempts(client, student, created_quiz, answer
     assert history(client, student) == []
 
 
+def unfinished_history(client, student):
+    response = client.get(
+        "/quiz-attempts/history",
+        params={"include_unfinished": True},
+        headers=student["headers"],
+    )
+    assert response.status_code == 200
+    return response.json()
+
+
+def test_history_can_include_unfinished_attempts(client, student, created_quiz, answerable_question):
+    attempt_id = start_attempt(client, student, created_quiz["id"])
+    answer(client, student, attempt_id, answerable_question, 0)
+
+    [item] = unfinished_history(client, student)
+
+    assert item["id"] == attempt_id
+    assert item["completed_at"] is None
+    assert item["score"] == 1
+    assert item["total_questions"] == 1
+
+
+def test_history_last_activity_follows_answers_and_completion(client, student, created_quiz, answerable_question):
+    attempt_id = start_attempt(client, student, created_quiz["id"])
+
+    [item] = unfinished_history(client, student)
+    started = item["last_activity_at"]
+    assert started == item["created_at"]
+
+    answer(client, student, attempt_id, answerable_question, 0)
+    [item] = unfinished_history(client, student)
+    assert item["last_activity_at"] > started
+
+    complete(client, student, attempt_id)
+    [item] = unfinished_history(client, student)
+    assert item["last_activity_at"] == item["completed_at"]
+
+
+def test_history_orders_by_latest_activity(client, student, created_quiz, answerable_question):
+    older = start_attempt(client, student, created_quiz["id"])
+    newer = start_attempt(client, student, created_quiz["id"])
+    # Answering the older attempt makes it the most recently active one.
+    answer(client, student, older, answerable_question, 0)
+
+    assert [item["id"] for item in unfinished_history(client, student)] == [older, newer]
+
+
 def test_history_keeps_every_attempt_newest_first(client, student, created_quiz, answerable_question):
     first = start_attempt(client, student, created_quiz["id"])
     answer(client, student, first, answerable_question, 1)

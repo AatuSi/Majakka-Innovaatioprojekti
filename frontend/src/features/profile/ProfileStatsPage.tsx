@@ -19,12 +19,23 @@ import {
 } from './attemptHistory'
 import QuizLink from './QuizLink'
 import TopicResults from './TopicResults'
-import { card, eyebrow, input, insetPanel, secondaryButton, sectionIntro, sectionTitle } from './profileStyles'
+import {
+  card,
+  eyebrow,
+  input,
+  insetPanel,
+  secondaryButton,
+  sectionIntro,
+  sectionTitle,
+} from './profileStyles'
 
 const quizTitle = (name?: string | null) => name ?? 'Nimetön tietovisa'
 
 const formatDate = (iso: string) =>
-  new Date(iso).toLocaleString('fi-FI', { dateStyle: 'short', timeStyle: 'short' })
+  new Date(iso).toLocaleString('fi-FI', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  })
 
 const formatDuration = (totalSeconds?: number | null) => {
   if (totalSeconds === null || totalSeconds === undefined) return '–'
@@ -50,15 +61,19 @@ export default function ProfileStatsPage() {
       : `${summary.improvement > 0 ? '+' : ''}${summary.improvement}%`
 
   const filteredHistory = rows.filter((item) => {
-    return quizTitle(item.quiz_name).toLowerCase().includes(searchTerm.toLowerCase())
+    return quizTitle(item.quiz_name)
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase())
   })
 
   const emptyMessage = loading
     ? 'Ladataan suorituksia...'
-    : (error ?? (rows.length === 0 ? 'Ei vielä suorituksia.' : 'Ei hakuehtoja vastaavia suorituksia.'))
+    : (error ??
+      (rows.length === 0
+        ? 'Ei vielä suorituksia.'
+        : 'Ei hakuehtoja vastaavia suorituksia.'))
 
   const displayedHistory = filteredHistory.slice(0, visibleCount)
-
 
   const summaryCards = [
     {
@@ -103,7 +118,9 @@ export default function ProfileStatsPage() {
       <div>
         <span className={eyebrow}>Edistyminen</span>
         <h2 className={`mt-1 ${sectionTitle}`}>Tilastot</h2>
-        <p className={sectionIntro}>Seuraa tietovisojen tuloksia, oppimisen etenemistä sekä aihealueita.</p>
+        <p className={sectionIntro}>
+          Seuraa tietovisojen tuloksia, oppimisen etenemistä sekä aihealueita.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -113,14 +130,26 @@ export default function ProfileStatsPage() {
             className={`${card} flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-[#1D90F4]/60`}
           >
             <div className="relative flex h-24 items-center justify-center border-b border-[#2A3548]/40 bg-[#0F1724]">
-              <span className="absolute top-3 left-3 text-[10px] uppercase text-[#718096]">{item.tag}</span>
-              <span className="text-4xl font-light text-white">{item.value}</span>
+              <span className="absolute top-3 left-3 text-[10px] uppercase text-[#718096]">
+                {item.tag}
+              </span>
+              <span className="text-4xl font-light text-white">
+                {item.value}
+              </span>
             </div>
             <div className="flex flex-1 items-start gap-3 p-5">
-              <FontAwesomeIcon icon={item.icon} className="mt-1 text-sm text-[#38bdf8]" fixedWidth />
+              <FontAwesomeIcon
+                icon={item.icon}
+                className="mt-1 text-sm text-[#38bdf8]"
+                fixedWidth
+              />
               <div>
-                <h3 className="text-base font-light text-[#1D90F4]">{item.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#9fb0c7]">{item.hint}</p>
+                <h3 className="text-base font-light text-[#1D90F4]">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#9fb0c7]">
+                  {item.hint}
+                </p>
               </div>
             </div>
           </div>
@@ -132,7 +161,9 @@ export default function ProfileStatsPage() {
       <section className={`${card} p-6 sm:p-8`}>
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <h3 className="text-xl font-light text-white">Kaikki suoritukset</h3>
+            <h3 className="text-xl font-light text-white">
+              Kaikki suoritukset
+            </h3>
             <span className="rounded-full border border-[#2A3548] bg-[#0F1724] px-2.5 py-0.5 text-xs text-[#9fb0c7]">
               {filteredHistory.length}
             </span>
@@ -166,7 +197,10 @@ export default function ProfileStatsPage() {
             <tbody className="divide-y divide-[#2A3548]/50">
               {displayedHistory.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-10 text-center font-light text-[#9fb0c7]">
+                  <td
+                    colSpan={5}
+                    className="px-5 py-10 text-center font-light text-[#9fb0c7]"
+                  >
                     {emptyMessage}
                   </td>
                 </tr>
@@ -175,9 +209,16 @@ export default function ProfileStatsPage() {
                   const unfinished = isUnfinished(quiz)
 
                   return (
-                    <tr key={quiz.id} className="transition-colors hover:bg-[#1D90F4]/5">
-                      <td className="px-5 py-4 font-medium text-white">{quizTitle(quiz.quiz_name)}</td>
-                      <td className="whitespace-nowrap px-5 py-4 font-light">{formatDate(quiz.last_activity_at)}</td>
+                    <tr
+                      key={quiz.id}
+                      className="transition-colors hover:bg-[#1D90F4]/5"
+                    >
+                      <td className="px-5 py-4 font-medium text-white">
+                        {quizTitle(quiz.quiz_name)}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-4 font-light">
+                        {formatDate(quiz.last_activity_at)}
+                      </td>
                       <td className="whitespace-nowrap px-5 py-4">
                         {unfinished ? (
                           // No result yet, only how far the attempt got.
@@ -211,7 +252,10 @@ export default function ProfileStatsPage() {
                           resumeAttemptId={unfinished ? quiz.id : undefined}
                           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D90F4] underline-offset-4 transition hover:underline cursor-pointer"
                         >
-                          <FontAwesomeIcon icon={unfinished ? faPlay : faRotateRight} className="text-[10px]" />
+                          <FontAwesomeIcon
+                            icon={unfinished ? faPlay : faRotateRight}
+                            className="text-[10px]"
+                          />
                           <span>{unfinished ? 'Jatka' : 'Kertaa'}</span>
                         </QuizLink>
                       </td>

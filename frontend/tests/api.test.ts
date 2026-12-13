@@ -99,7 +99,9 @@ describe('connection', () => {
     await close(closed)
 
     const connection = await checkApiConnection({
-      client: createClient(createConfig({ baseUrl: `http://127.0.0.1:${port}` })),
+      client: createClient(
+        createConfig({ baseUrl: `http://127.0.0.1:${port}` }),
+      ),
     })
 
     assert.equal(connection.ok, false)
@@ -115,14 +117,18 @@ describe('connection', () => {
     const degraded = await listen(
       createHttpServer((_request, response) => {
         response.writeHead(503, { 'Content-Type': 'application/json' })
-        response.end(JSON.stringify({ status: 'error', database: 'unavailable' }))
+        response.end(
+          JSON.stringify({ status: 'error', database: 'unavailable' }),
+        )
       }),
     )
     const { port } = degraded.address() as AddressInfo
 
     try {
       const connection = await checkApiConnection({
-        client: createClient(createConfig({ baseUrl: `http://127.0.0.1:${port}` })),
+        client: createClient(
+          createConfig({ baseUrl: `http://127.0.0.1:${port}` }),
+        ),
       })
 
       assert.equal(connection.ok, false)
@@ -141,7 +147,9 @@ describe('connection', () => {
     try {
       const connection = await checkApiConnection({
         timeoutMs: 300,
-        client: createClient(createConfig({ baseUrl: `http://127.0.0.1:${port}` })),
+        client: createClient(
+          createConfig({ baseUrl: `http://127.0.0.1:${port}` }),
+        ),
       })
 
       assert.equal(connection.ok, false)
@@ -178,7 +186,9 @@ describe('authentication', () => {
     assert.equal(parseApiError(result).detail, 'Username already exists')
     assert.equal(
       getApiErrorMessage(result, {
-        byDetail: { 'Username already exists': 'Käyttäjätunnus on jo käytössä.' },
+        byDetail: {
+          'Username already exists': 'Käyttäjätunnus on jo käytössä.',
+        },
       }),
       'Käyttäjätunnus on jo käytössä.',
     )
@@ -214,7 +224,10 @@ describe('authenticated requests', () => {
     assert.ok(token, 'needs the token from the login test')
     const result = await listIalaLights()
 
-    assert.equal(result.request?.headers.get('Authorization'), `Bearer ${token}`)
+    assert.equal(
+      result.request?.headers.get('Authorization'),
+      `Bearer ${token}`,
+    )
     assert.equal(result.response?.status, 200)
     assert.ok(Array.isArray(result.data))
   })

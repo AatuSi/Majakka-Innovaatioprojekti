@@ -8,7 +8,7 @@ import {
   primaryButton,
   secondaryButton,
 } from '../../profile/profileStyles'
-import type { ClientMessage, GameSnapshot, PlayerSummary } from '../types'
+import type { GameSnapshot, PlayerSummary, Send } from '../types'
 
 // Second place on the left, winner in the middle, third on the right.
 const podiumOrder = [1, 0, 2]
@@ -20,7 +20,7 @@ export default function PodiumScreen({
   send,
 }: {
   snapshot: GameSnapshot
-  send: (message: ClientMessage) => void
+  send: Send
 }) {
   const you = snapshot.players.find((p) => p.id === snapshot.you.playerId)
   const stats = snapshot.finalStats
@@ -76,7 +76,7 @@ export default function PodiumScreen({
           <button
             type="button"
             className={primaryButton}
-            onClick={() => send({ type: 'playAgain' })}
+            onClick={() => void send({ type: 'playAgain' })}
             autoFocus
           >
             Pelaa uudelleen
@@ -86,6 +86,11 @@ export default function PodiumScreen({
           Muut tietovisat
         </Link>
       </div>
+      {!snapshot.you.isHost && (
+        <p className="-mt-4 text-center text-sm text-[#9fb0c7]">
+          Pysy mukana: vetäjä voi aloittaa uuden pelin.
+        </p>
+      )}
     </div>
   )
 }

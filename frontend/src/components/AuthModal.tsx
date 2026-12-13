@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from "react";
-import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
-import { createPortal } from "react-dom";
-import { createUser, login } from "../client";
-import { loginUser } from "./authUserStore";
-import { closeAuthModal, useAuthModal } from "./authModalStore.ts";
-import type { AuthMode } from "./authModalStore.ts";
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
+import { createUser, login } from '../client'
+import { loginUser } from './authUserStore'
+import { closeAuthModal, useAuthModal } from './authModalStore.ts'
+import type { AuthMode } from './authModalStore.ts'
 
-const SUCCESS_CLOSE_MS = 3000;
+const SUCCESS_CLOSE_MS = 3000
 
 const inputClass =
-  "h-12 w-full rounded-md border border-transparent bg-[#2A3548] px-3 text-base text-white outline-none placeholder:text-[#718096] focus:border-[#1D90F4] focus:ring-2 focus:ring-[#1D90F4]/25";
+  'h-12 w-full rounded-md border border-transparent bg-[#2A3548] px-3 text-base text-white outline-none placeholder:text-[#718096] focus:border-[#1D90F4] focus:ring-2 focus:ring-[#1D90F4]/25'
 
 function EyeIcon({ visible }: { visible: boolean }) {
   return visible ? (
@@ -33,98 +33,101 @@ function EyeIcon({ visible }: { visible: boolean }) {
         strokeWidth="1.8"
       />
     </svg>
-  );
+  )
 }
 
 export default function AuthModal() {
-  const { open, mode } = useAuthModal();
-  if (!open || typeof document === "undefined") return null;
+  const { open, mode } = useAuthModal()
+  if (!open || typeof document === 'undefined') return null
   // Portal to <body>: the sticky header uses backdrop-blur, which would
   // otherwise trap a "fixed" overlay inside the header's own box.
-  return createPortal(<AuthDialog initialMode={mode} />, document.body);
+  return createPortal(<AuthDialog initialMode={mode} />, document.body)
 }
 
 function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
-  const [mode, setMode] = useState<AuthMode>(initialMode);
-  const [username, setUsername] = useState("");
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [passwordMismatch, setPasswordMismatch] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [success, setSuccess] = useState<{ mode: AuthMode; username: string } | null>(null);
+  const [mode, setMode] = useState<AuthMode>(initialMode)
+  const [username, setUsername] = useState('')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [passwordMismatch, setPasswordMismatch] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [success, setSuccess] = useState<{
+    mode: AuthMode
+    username: string
+  } | null>(null)
 
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const firstFieldRef = useRef<HTMLInputElement>(null);
-  const isSignIn = mode === "sign-in";
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const firstFieldRef = useRef<HTMLInputElement>(null)
+  const isSignIn = mode === 'sign-in'
 
   // Lock page scroll, focus the first field, and give focus back on close.
   useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    firstFieldRef.current?.focus();
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    firstFieldRef.current?.focus()
 
     return () => {
-      document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus();
-    };
-  }, []);
+      document.body.style.overflow = previousOverflow
+      previouslyFocused?.focus()
+    }
+  }, [])
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") closeAuthModal();
+      if (event.key === 'Escape') closeAuthModal()
     }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   // After a successful login, close on its own.
   useEffect(() => {
-    if (!success) return;
-    const timeout = setTimeout(closeAuthModal, SUCCESS_CLOSE_MS);
-    return () => clearTimeout(timeout);
-  }, [success]);
+    if (!success) return
+    const timeout = setTimeout(closeAuthModal, SUCCESS_CLOSE_MS)
+    return () => clearTimeout(timeout)
+  }, [success])
 
   // Keep Tab inside the dialog.
   function trapFocus(event: ReactKeyboardEvent) {
-    if (event.key !== "Tab" || !dialogRef.current) return;
+    if (event.key !== 'Tab' || !dialogRef.current) return
     const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
       'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-    );
-    if (focusable.length === 0) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
+    )
+    if (focusable.length === 0) return
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
     if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
+      event.preventDefault()
+      last.focus()
     } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
+      event.preventDefault()
+      first.focus()
     }
   }
 
   function switchMode(next: AuthMode) {
-    setMode(next);
-    setPasswordMismatch(false);
-    setErrorMessage("");
+    setMode(next)
+    setPasswordMismatch(false)
+    setErrorMessage('')
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+    event.preventDefault()
 
     if (!isSignIn && password !== confirmPassword) {
-      setPasswordMismatch(true);
-      return;
+      setPasswordMismatch(true)
+      return
     }
 
-    setPasswordMismatch(false);
-    setErrorMessage("");
-    setIsSubmitting(true);
+    setPasswordMismatch(false)
+    setErrorMessage('')
+    setIsSubmitting(true)
 
     try {
       if (!isSignIn) {
@@ -137,39 +140,36 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
             email: email.trim(),
           },
           throwOnError: true,
-        });
+        })
       }
 
       const response = await login({
         body: { username, password },
         throwOnError: true,
-      });
+      })
 
-      loginUser(  
-        response.data.access_token,
-        response.data.user
-      );
-      setSuccess({ mode, username: response.data.user.username });
+      loginUser(response.data.access_token, response.data.user)
+      setSuccess({ mode, username: response.data.user.username })
     } catch (error) {
       const detail =
         error &&
-        typeof error === "object" &&
-        "detail" in error &&
-        typeof error.detail === "string"
+        typeof error === 'object' &&
+        'detail' in error &&
+        typeof error.detail === 'string'
           ? error.detail
-          : undefined;
+          : undefined
 
       setErrorMessage(
-        detail === "Invalid credentials"
-          ? "Käyttäjätunnus, sähköposti tai salasana on väärä."
-          : detail === "Username already exists"
-            ? "Käyttäjätunnus on jo käytössä."
-            : detail === "Email already exists"
-              ? "Sähköpostiosoite on jo käytössä."
-              : "Kirjautuminen ei onnistunut. Yritä hetken kuluttua uudelleen.",
-      );
+        detail === 'Invalid credentials'
+          ? 'Käyttäjätunnus, sähköposti tai salasana on väärä.'
+          : detail === 'Username already exists'
+            ? 'Käyttäjätunnus on jo käytössä.'
+            : detail === 'Email already exists'
+              ? 'Sähköpostiosoite on jo käytössä.'
+              : 'Kirjautuminen ei onnistunut. Yritä hetken kuluttua uudelleen.',
+      )
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
   }
 
@@ -178,7 +178,7 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         // Click on the dark backdrop (not the card) closes the modal.
-        if (event.target === event.currentTarget) closeAuthModal();
+        if (event.target === event.currentTarget) closeAuthModal()
       }}
     >
       <div
@@ -195,7 +195,16 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
           aria-label="Sulje"
           className="absolute right-3 top-3 rounded p-2 text-[#A0AEC0] transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-[#1D90F4]"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
@@ -203,16 +212,30 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
         {success ? (
           <div role="status" className="py-6 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/10 text-emerald-400">
-              <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                className="h-8 w-8"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
             <h2 id="auth-title" className="mt-5 text-2xl font-semibold">
-              {success.mode === "sign-in" ? "Kirjautuminen onnistui!" : "Käyttäjätili luotu!"}
+              {success.mode === 'sign-in'
+                ? 'Kirjautuminen onnistui!'
+                : 'Käyttäjätili luotu!'}
             </h2>
             <p className="mt-3 font-light text-[#A0AEC0]">
-              {success.mode === "sign-in" ? "Tervetuloa takaisin, " : "Tervetuloa Majakkaan, "}
-              <span className="font-medium text-white">{success.username}</span>!
+              {success.mode === 'sign-in'
+                ? 'Tervetuloa takaisin, '
+                : 'Tervetuloa Majakkaan, '}
+              <span className="font-medium text-white">{success.username}</span>
+              !
             </p>
             <button
               type="button"
@@ -225,14 +248,17 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
         ) : (
           <>
             <h2 id="auth-title" className="pr-8 text-2xl font-semibold">
-              {isSignIn ? "Tervetuloa takaisin" : "Luo käyttäjätili"}
+              {isSignIn ? 'Tervetuloa takaisin' : 'Luo käyttäjätili'}
             </h2>
 
-            <div className="mt-6 grid grid-cols-2 gap-2 rounded-lg bg-[#182130] p-1" role="tablist">
+            <div
+              className="mt-6 grid grid-cols-2 gap-2 rounded-lg bg-[#182130] p-1"
+              role="tablist"
+            >
               {(
                 [
-                  ["sign-in", "Kirjautuminen"],
-                  ["sign-up", "Rekisteröityminen"],
+                  ['sign-in', 'Kirjautuminen'],
+                  ['sign-up', 'Rekisteröityminen'],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -243,8 +269,8 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
                   onClick={() => switchMode(value)}
                   className={`h-10 rounded-md px-2 text-sm font-semibold transition sm:text-base ${
                     mode === value
-                      ? "bg-[#2A3548] text-white"
-                      : "text-[#A0AEC0] hover:text-white"
+                      ? 'bg-[#2A3548] text-white'
+                      : 'text-[#A0AEC0] hover:text-white'
                   }`}
                 >
                   {label}
@@ -254,22 +280,35 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-5">
               <div>
-                <label htmlFor="auth-username" className="mb-2 block text-sm font-medium">
-                  {isSignIn ? "Käyttäjätunnus tai sähköposti" : "Käyttäjätunnus"}
+                <label
+                  htmlFor="auth-username"
+                  className="mb-2 block text-sm font-medium"
+                >
+                  {isSignIn
+                    ? 'Käyttäjätunnus tai sähköposti'
+                    : 'Käyttäjätunnus'}
                 </label>
                 <input
                   ref={firstFieldRef}
                   id="auth-username"
                   type="text"
                   autoComplete="username"
-                  placeholder={isSignIn ? "Kirjoita käyttäjätunnus tai sähköposti" : "Kirjoita käyttäjätunnus"}
+                  placeholder={
+                    isSignIn
+                      ? 'Kirjoita käyttäjätunnus tai sähköposti'
+                      : 'Kirjoita käyttäjätunnus'
+                  }
                   required
-                  pattern={isSignIn ? undefined : "[^@]+"}
-                  title={isSignIn ? undefined : "Käyttäjätunnus ei voi sisältää @-merkkiä"}
+                  pattern={isSignIn ? undefined : '[^@]+'}
+                  title={
+                    isSignIn
+                      ? undefined
+                      : 'Käyttäjätunnus ei voi sisältää @-merkkiä'
+                  }
                   value={username}
                   onChange={(event) => {
-                    setUsername(event.target.value);
-                    setErrorMessage("");
+                    setUsername(event.target.value)
+                    setErrorMessage('')
                   }}
                   className={inputClass}
                 />
@@ -279,7 +318,10 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
                 <>
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="auth-first-name" className="mb-2 block text-sm font-medium">
+                      <label
+                        htmlFor="auth-first-name"
+                        className="mb-2 block text-sm font-medium"
+                      >
                         Etunimi
                       </label>
                       <input
@@ -297,7 +339,10 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
                       />
                     </div>
                     <div>
-                      <label htmlFor="auth-last-name" className="mb-2 block text-sm font-medium">
+                      <label
+                        htmlFor="auth-last-name"
+                        className="mb-2 block text-sm font-medium"
+                      >
                         Sukunimi
                       </label>
                       <input
@@ -317,7 +362,10 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
                   </div>
 
                   <div>
-                    <label htmlFor="auth-email" className="mb-2 block text-sm font-medium">
+                    <label
+                      htmlFor="auth-email"
+                      className="mb-2 block text-sm font-medium"
+                    >
                       Sähköpostiosoite
                     </label>
                     <input
@@ -336,26 +384,33 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
               )}
 
               <div>
-                <label htmlFor="auth-password" className="mb-2 block text-sm font-medium">
+                <label
+                  htmlFor="auth-password"
+                  className="mb-2 block text-sm font-medium"
+                >
                   Salasana
                 </label>
                 <div className="relative">
                   <input
                     id="auth-password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete={isSignIn ? "current-password" : "new-password"}
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={
+                      isSignIn ? 'current-password' : 'new-password'
+                    }
                     placeholder="Kirjoita salasana"
                     required
                     value={password}
                     onChange={(event) => {
-                      setPassword(event.target.value);
-                      setPasswordMismatch(false);
+                      setPassword(event.target.value)
+                      setPasswordMismatch(false)
                     }}
                     className={`${inputClass} pr-14`}
                   />
                   <button
                     type="button"
-                    aria-label={showPassword ? "Piilota salasana" : "Näytä salasana"}
+                    aria-label={
+                      showPassword ? 'Piilota salasana' : 'Näytä salasana'
+                    }
                     onClick={() => setShowPassword((visible) => !visible)}
                     className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#A0AEC0] transition hover:text-[#1D90F4]"
                   >
@@ -366,23 +421,28 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
 
               {!isSignIn && (
                 <div>
-                  <label htmlFor="auth-confirm" className="mb-2 block text-sm font-medium">
+                  <label
+                    htmlFor="auth-confirm"
+                    className="mb-2 block text-sm font-medium"
+                  >
                     Vahvista salasana
                   </label>
                   <input
                     id="auth-confirm"
-                    type={showPassword ? "text" : "password"}
+                    type={showPassword ? 'text' : 'password'}
                     autoComplete="new-password"
                     placeholder="Kirjoita salasana uudelleen"
                     required
                     value={confirmPassword}
                     onChange={(event) => {
-                      setConfirmPassword(event.target.value);
-                      setPasswordMismatch(false);
+                      setConfirmPassword(event.target.value)
+                      setPasswordMismatch(false)
                     }}
                     aria-invalid={passwordMismatch}
-                    aria-describedby={passwordMismatch ? "auth-mismatch" : undefined}
-                    className={`${inputClass} ${passwordMismatch ? "!border-red-400" : ""}`}
+                    aria-describedby={
+                      passwordMismatch ? 'auth-mismatch' : undefined
+                    }
+                    className={`${inputClass} ${passwordMismatch ? '!border-red-400' : ''}`}
                   />
                   {passwordMismatch && (
                     <p id="auth-mismatch" className="mt-2 text-sm text-red-300">
@@ -397,11 +457,18 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
                 disabled={isSubmitting}
                 className="h-12 w-full rounded-md bg-[#1D90F4] px-6 text-base font-semibold text-white transition hover:bg-[#3BA0F6] focus:outline-none focus:ring-2 focus:ring-[#8bc9ff] focus:ring-offset-2 focus:ring-offset-[#1E2839] disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {isSubmitting ? "Käsitellään..." : isSignIn ? "Kirjaudu sisään" : "Luo tili"}
+                {isSubmitting
+                  ? 'Käsitellään...'
+                  : isSignIn
+                    ? 'Kirjaudu sisään'
+                    : 'Luo tili'}
               </button>
 
               {errorMessage && (
-                <p role="alert" className="rounded-md border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+                <p
+                  role="alert"
+                  className="rounded-md border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200"
+                >
                   {errorMessage}
                 </p>
               )}
@@ -410,5 +477,5 @@ function AuthDialog({ initialMode }: { initialMode: AuthMode }) {
         )}
       </div>
     </div>
-  );
+  )
 }

@@ -163,6 +163,38 @@ export type IalaLightResponse = {
 };
 
 /**
+ * LiveGameCreated
+ */
+export type LiveGameCreated = {
+    /**
+     * Pin
+     */
+    pin: string;
+    /**
+     * Host Token
+     */
+    host_token: string;
+};
+
+/**
+ * LiveGameInfo
+ */
+export type LiveGameInfo = {
+    /**
+     * Pin
+     */
+    pin: string;
+    /**
+     * Phase
+     */
+    phase: 'lobby' | 'countdown' | 'question' | 'reveal' | 'leaderboard' | 'podium';
+    /**
+     * Player Count
+     */
+    player_count: number;
+};
+
+/**
  * LoginRequest
  */
 export type LoginRequest = {
@@ -365,7 +397,11 @@ export type QuizAttemptHistoryItem = {
     /**
      * Completed At
      */
-    completed_at: string;
+    completed_at?: string | null;
+    /**
+     * Last Activity At
+     */
+    last_activity_at: string;
     /**
      * Duration Seconds
      */
@@ -800,6 +836,11 @@ export type UserCreate = {
      */
     username: string;
     /**
+     * Password
+     */
+    password: string;
+    role?: UserRole | null;
+    /**
      * First Name
      */
     first_name?: string | null;
@@ -811,11 +852,6 @@ export type UserCreate = {
      * Email
      */
     email?: string | null;
-    /**
-     * Password
-     */
-    password: string;
-    role?: UserRole | null;
 };
 
 /**
@@ -827,6 +863,15 @@ export type UserResponse = {
      */
     username: string;
     /**
+     * Id
+     */
+    id: string;
+    role: UserRole;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
      * First Name
      */
     first_name?: string | null;
@@ -838,15 +883,6 @@ export type UserResponse = {
      * Email
      */
     email?: string | null;
-    /**
-     * Id
-     */
-    id: string;
-    role: UserRole;
-    /**
-     * Created At
-     */
-    created_at: string;
     /**
      * Avatar Icon
      */
@@ -870,18 +906,6 @@ export type UserSummary = {
      * Username
      */
     username: string;
-    /**
-     * First Name
-     */
-    first_name?: string | null;
-    /**
-     * Last Name
-     */
-    last_name?: string | null;
-    /**
-     * Email
-     */
-    email?: string | null;
     /**
      * Id
      */
@@ -1011,7 +1035,7 @@ export type ListUsersResponses = {
      *
      * Successful Response
      */
-    200: Array<UserSummary>;
+    200: Array<UserResponse> | Array<UserSummary>;
 };
 
 export type ListUsersResponse = ListUsersResponses[keyof ListUsersResponses];
@@ -1147,6 +1171,36 @@ export type UpdateUserResponses = {
 
 export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];
 
+export type ChangePasswordData = {
+    body: PasswordChange;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/users/{user_id}/password';
+};
+
+export type ChangePasswordErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChangePasswordError = ChangePasswordErrors[keyof ChangePasswordErrors];
+
+export type ChangePasswordResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
+
 export type DeleteAvatarData = {
     body?: never;
     path: {
@@ -1191,6 +1245,10 @@ export type GetAvatarData = {
 
 export type GetAvatarErrors = {
     /**
+     * Not Found
+     */
+    404: unknown;
+    /**
      * Validation Error
      */
     422: HttpValidationError;
@@ -1234,36 +1292,6 @@ export type UploadAvatarResponses = {
 };
 
 export type UploadAvatarResponse = UploadAvatarResponses[keyof UploadAvatarResponses];
-
-export type ChangePasswordData = {
-    body: PasswordChange;
-    path: {
-        /**
-         * User Id
-         */
-        user_id: string;
-    };
-    query?: never;
-    url: '/users/{user_id}/password';
-};
-
-export type ChangePasswordErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ChangePasswordError = ChangePasswordErrors[keyof ChangePasswordErrors];
-
-export type ChangePasswordResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
 
 export type ListPublicQuizzesData = {
     body?: never;
@@ -1826,9 +1854,23 @@ export type CreateAttemptResponse = CreateAttemptResponses[keyof CreateAttemptRe
 export type GetAttemptHistoryData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Include Unfinished
+         */
+        include_unfinished?: boolean;
+    };
     url: '/quiz-attempts/history';
 };
+
+export type GetAttemptHistoryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetAttemptHistoryError = GetAttemptHistoryErrors[keyof GetAttemptHistoryErrors];
 
 export type GetAttemptHistoryResponses = {
     /**
@@ -2388,3 +2430,49 @@ export type GetAdminMetricsResponses = {
      */
     200: unknown;
 };
+
+export type CreateLiveGameData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/live-games';
+};
+
+export type CreateLiveGameResponses = {
+    /**
+     * Successful Response
+     */
+    201: LiveGameCreated;
+};
+
+export type CreateLiveGameResponse = CreateLiveGameResponses[keyof CreateLiveGameResponses];
+
+export type GetLiveGameData = {
+    body?: never;
+    path: {
+        /**
+         * Pin
+         */
+        pin: string;
+    };
+    query?: never;
+    url: '/live-games/{pin}';
+};
+
+export type GetLiveGameErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetLiveGameError = GetLiveGameErrors[keyof GetLiveGameErrors];
+
+export type GetLiveGameResponses = {
+    /**
+     * Successful Response
+     */
+    200: LiveGameInfo;
+};
+
+export type GetLiveGameResponse = GetLiveGameResponses[keyof GetLiveGameResponses];

@@ -9,9 +9,19 @@ import {
   faPlay,
 } from '@fortawesome/free-solid-svg-icons'
 import { faStar as faStarRegular } from '@fortawesome/free-regular-svg-icons'
-import { formatNotificationTime, useNotificationStore, useQuizReminders } from './notificationStore'
+import {
+  formatNotificationTime,
+  useNotificationStore,
+  useQuizReminders,
+} from './notificationStore'
 import QuizLink from './QuizLink'
-import { card, eyebrow, primaryButton, sectionIntro, sectionTitle } from './profileStyles'
+import {
+  card,
+  eyebrow,
+  primaryButton,
+  sectionIntro,
+  sectionTitle,
+} from './profileStyles'
 
 export default function ProfileNotificationPage() {
   const { notifications, setNotifications } = useNotificationStore()
@@ -111,10 +121,14 @@ export default function ProfileNotificationPage() {
       <div>
         <span className={eyebrow}>Viestit</span>
         <h2 className={`mt-1 ${sectionTitle}`}>Ilmoitukset</h2>
-        <p className={sectionIntro}>Muistutukset tietovisoista, jotka ovat jääneet kesken.</p>
+        <p className={sectionIntro}>
+          Muistutukset tietovisoista, jotka ovat jääneet kesken.
+        </p>
       </div>
 
-      <div className={`${card} grid min-h-[600px] grid-cols-1 overflow-hidden lg:grid-cols-[400px_1fr]`}>
+      <div
+        className={`${card} grid min-h-[600px] grid-cols-1 overflow-hidden lg:grid-cols-[400px_1fr]`}
+      >
         {/* message list */}
         <div className="flex flex-col border-b border-[#2A3548] bg-[#0F1724]/70 lg:border-r lg:border-b-0">
           <div className="flex items-center justify-between border-b border-[#2A3548] px-5 py-4">
@@ -151,7 +165,11 @@ export default function ProfileNotificationPage() {
           </div>
 
           <div className="flex items-center gap-6 border-b border-[#2A3548] px-5">
-            <button type="button" onClick={() => setSelectedTab('all')} className={tabClass(selectedTab === 'all')}>
+            <button
+              type="button"
+              onClick={() => setSelectedTab('all')}
+              className={tabClass(selectedTab === 'all')}
+            >
               <span>Kaikki</span>
               {unreadCount > 0 && (
                 <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1D90F4] px-1 text-[11px] font-bold text-white">
@@ -204,28 +222,41 @@ export default function ProfileNotificationPage() {
                         <span
                           aria-hidden="true"
                           className={`h-2 w-2 shrink-0 rounded-full ${
-                            msg.read ? 'bg-[#2A3548]' : 'bg-[#1D90F4] shadow-[0_0_8px_2px_rgba(29,144,244,0.6)]'
+                            msg.read
+                              ? 'bg-[#2A3548]'
+                              : 'bg-[#1D90F4] shadow-[0_0_8px_2px_rgba(29,144,244,0.6)]'
                           }`}
                         />
-                        <span className={`truncate text-sm ${msg.read ? 'text-[#c3cddb]' : 'font-medium text-white'}`}>
+                        <span
+                          className={`truncate text-sm ${msg.read ? 'text-[#c3cddb]' : 'font-medium text-white'}`}
+                        >
                           {msg.title}
                         </span>
                       </div>
-                      <time dateTime={msg.time} className="shrink-0 text-[11px] text-[#718096]">
+                      <time
+                        dateTime={msg.time}
+                        className="shrink-0 text-[11px] text-[#718096]"
+                      >
                         {formatNotificationTime(msg.time)}
                       </time>
                     </div>
                     <div className="flex items-center justify-between gap-3 pl-12">
-                      <p className="truncate text-xs font-light text-[#9fb0c7]">{msg.description}</p>
+                      <p className="truncate text-xs font-light text-[#9fb0c7]">
+                        {msg.description}
+                      </p>
                       <button
                         type="button"
                         onClick={(e) => toggleFavorite(msg.id, e)}
                         className={`text-sm transition cursor-pointer ${
-                          msg.favorite ? 'text-amber-300' : 'text-[#718096] hover:text-white'
+                          msg.favorite
+                            ? 'text-amber-300'
+                            : 'text-[#718096] hover:text-white'
                         }`}
                         aria-label="Merkitse suosikiksi"
                       >
-                        <FontAwesomeIcon icon={msg.favorite ? faStarSolid : faStarRegular} />
+                        <FontAwesomeIcon
+                          icon={msg.favorite ? faStarSolid : faStarRegular}
+                        />
                       </button>
                     </div>
                   </div>
@@ -247,7 +278,9 @@ export default function ProfileNotificationPage() {
                   >
                     {formatNotificationTime(selectedMessage.time)}
                   </time>
-                  <h3 className="mt-1 text-2xl font-light text-[#1D90F4]">{selectedMessage.title}</h3>
+                  <h3 className="mt-1 text-2xl font-light text-[#1D90F4]">
+                    {selectedMessage.title}
+                  </h3>
                 </div>
                 <button
                   type="button"
@@ -259,10 +292,16 @@ export default function ProfileNotificationPage() {
                   }`}
                   aria-label="Merkitse suosikiksi"
                 >
-                  <FontAwesomeIcon icon={selectedMessage.favorite ? faStarSolid : faStarRegular} />
+                  <FontAwesomeIcon
+                    icon={
+                      selectedMessage.favorite ? faStarSolid : faStarRegular
+                    }
+                  />
                 </button>
               </div>
-              <p className="font-light leading-7 text-[#c3cddb]">{selectedMessage.description}</p>
+              <p className="font-light leading-7 text-[#c3cddb]">
+                {selectedMessage.description}
+              </p>
               <QuizLink
                 quizName={selectedMessage.quizName}
                 resumeAttemptId={selectedMessage.id}
@@ -275,9 +314,14 @@ export default function ProfileNotificationPage() {
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-4 py-16 text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#2A3548] bg-[#0F1724] text-2xl text-[#2A3548]">
-                <FontAwesomeIcon icon={faEnvelopeOpen} className="text-[#718096]" />
+                <FontAwesomeIcon
+                  icon={faEnvelopeOpen}
+                  className="text-[#718096]"
+                />
               </div>
-              <p className="text-sm font-light text-[#9fb0c7]">Valitse luettava ilmoitus listasta.</p>
+              <p className="text-sm font-light text-[#9fb0c7]">
+                Valitse luettava ilmoitus listasta.
+              </p>
             </div>
           )}
         </div>

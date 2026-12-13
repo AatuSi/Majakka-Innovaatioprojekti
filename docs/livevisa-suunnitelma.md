@@ -5,6 +5,34 @@ valinta perusteluineen ja backendin rajapintasopimus. Valitusta vaihtoehdosta
 on toimiva demo osoitteessa `/live-quiz`
 (koodi: `frontend/src/features/live-quiz/`).
 
+> **Tilanne: vaihe 2 on toteutettu.** Livevisa toimii nyt oikeana moninpelinä
+> backendin kautta. Tämä dokumentti kuvaa suunnitelman ja sen perustelut;
+> alla on lyhyesti, mitä toteutui ja missä toteutus poikkeaa suunnitelmasta.
+>
+> - **Sivut:** `/live-quiz` (liity PIN-koodilla, luo peli tai harjoittele),
+>   `/live-quiz/<PIN>` (peli sekä vetäjälle että pelaajille) ja
+>   `/live-quiz/practice` (harjoituspeli botteja vastaan, entinen demo).
+> - **Backend:** `backend/live_quiz/` (säännöt `game.py`, Socket.IO
+>   `server.py`) sekä `POST /live-games` ja `GET /live-games/{pin}`.
+>   Socket.IO on liitetty FastAPI-sovellukseen polkuun `/socket.io`, joten
+>   käynnistyskomento on ennallaan (`uvicorn main:app`).
+> - **Frontend:** `SocketGameTransport` (`socketGameTransport.ts`) puhuu
+>   backendille, `LocalGameServer` pyörittää harjoituspeliä. Molemmat
+>   toteuttavat saman `GameTransport`-rajapinnan (`types.ts`).
+> - **Avoimet kysymykset ratkaistiin näin:** vetäjältä vaaditaan
+>   kirjautuminen, pelaajilta ei. Aikaraja on sama kaikille kysymyksille
+>   (20 s). Tuloksia ei tallenneta. Peliin saa liittyä myös kesken pelin
+>   (nollasta pisteestä). Nimimerkkejä ei suodateta, mutta vetäjä voi poistaa
+>   pelaajan.
+> - **Poikkeamat suunnitelmasta:** aihe valitaan tietokannan tietovisoista
+>   (`settings.quizId`, `null` = sekoitus) kiinteän `quizSet`-listan sijaan.
+>   Viestejä tuli lisää (`leave`, `kick`, `end`), ja palvelin kuittaa jokaisen
+>   viestin (`{ ok }` tai `{ ok: false, error }`). Vetäjä voi halutessaan
+>   pelata itse mukana. Yhteyden katkettua pelaaja säilyttää paikkansa, eikä
+>   kierros jää odottamaan häntä.
+> - **Testit:** `backend/tests/test_live_game.py` ja
+>   `test_live_games_api.py`, frontendissä `npm test`.
+
 ---
 
 ## 1. Tausta: mitä Kahoot tekee ja mitä siitä kannattaa ottaa

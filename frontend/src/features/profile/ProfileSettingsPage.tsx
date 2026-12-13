@@ -83,7 +83,9 @@ export default function ProfileSettingsPage() {
     if (result.error) {
       setPasswordError(
         getApiErrorMessage(result, {
-          byDetail: { 'Current password is incorrect': 'Nykyinen salasana on väärin.' },
+          byDetail: {
+            'Current password is incorrect': 'Nykyinen salasana on väärin.',
+          },
         }),
       )
       return
@@ -97,7 +99,8 @@ export default function ProfileSettingsPage() {
   }
 
   const handleDeleteAccount = async () => {
-    if (!authUser || deleting || deleteConfirmText.toLowerCase() !== 'poista') return
+    if (!authUser || deleting || deleteConfirmText.toLowerCase() !== 'poista')
+      return
 
     setDeleting(true)
     setDeleteError(null)
@@ -116,13 +119,13 @@ export default function ProfileSettingsPage() {
     showToast('Tili poistettu onnistuneesti.')
   }
 
-
   // Saved in this browser, see notificationStore.
   const toggles = [
     {
       id: 'quiz-reminders',
       title: 'Kesken jääneet tietovisat',
-      description: 'Muistuta tietovisoista, joita et ole suorittanut loppuun. Asetus tallentuu tähän selaimeen.',
+      description:
+        'Muistuta tietovisoista, joita et ole suorittanut loppuun. Asetus tallentuu tähän selaimeen.',
       checked: remindersOn,
       onToggle: () => {
         if (authUser) setQuizReminders(authUser.id, !remindersOn)
@@ -137,7 +140,9 @@ export default function ProfileSettingsPage() {
       <div>
         <span className={eyebrow}>Tili</span>
         <h2 className={`mt-1 ${sectionTitle}`}>Asetukset</h2>
-        <p className={sectionIntro}>Hallinnoi tilisi kirjautumistietoja, ilmoituksia ja tilin tilaa.</p>
+        <p className={sectionIntro}>
+          Hallinnoi tilisi kirjautumistietoja, ilmoituksia ja tilin tilaa.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
@@ -149,11 +154,16 @@ export default function ProfileSettingsPage() {
             </div>
             <div>
               <h3 className="text-xl font-light text-white">Vaihda salasana</h3>
-              <p className="text-sm font-light text-[#9fb0c7]">Valitse vahva ja turvallinen salasana.</p>
+              <p className="text-sm font-light text-[#9fb0c7]">
+                Valitse vahva ja turvallinen salasana.
+              </p>
             </div>
           </div>
 
-          <form onSubmit={handlePasswordSubmit} className={`${insetPanel} mt-6 flex flex-col gap-5 p-5`}>
+          <form
+            onSubmit={handlePasswordSubmit}
+            className={`${insetPanel} mt-6 flex flex-col gap-5 p-5`}
+          >
             <div className="space-y-2">
               <label htmlFor="settings-current-password" className={label}>
                 Nykyinen salasana
@@ -173,9 +183,13 @@ export default function ProfileSettingsPage() {
                   type="button"
                   onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                   className="absolute top-1/2 right-4 -translate-y-1/2 text-sm text-[#718096] transition hover:text-white cursor-pointer"
-                  aria-label={showCurrentPassword ? 'Piilota salasana' : 'Näytä salasana'}
+                  aria-label={
+                    showCurrentPassword ? 'Piilota salasana' : 'Näytä salasana'
+                  }
                 >
-                  <FontAwesomeIcon icon={showCurrentPassword ? faEyeSlash : faEye} />
+                  <FontAwesomeIcon
+                    icon={showCurrentPassword ? faEyeSlash : faEye}
+                  />
                 </button>
               </div>
             </div>
@@ -198,9 +212,13 @@ export default function ProfileSettingsPage() {
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
                   className="absolute top-1/2 right-4 -translate-y-1/2 text-sm text-[#718096] transition hover:text-white cursor-pointer"
-                  aria-label={showNewPassword ? 'Piilota salasana' : 'Näytä salasana'}
+                  aria-label={
+                    showNewPassword ? 'Piilota salasana' : 'Näytä salasana'
+                  }
                 >
-                  <FontAwesomeIcon icon={showNewPassword ? faEyeSlash : faEye} />
+                  <FontAwesomeIcon
+                    icon={showNewPassword ? faEyeSlash : faEye}
+                  />
                 </button>
               </div>
             </div>
@@ -225,7 +243,11 @@ export default function ProfileSettingsPage() {
               </p>
             )}
             <div className="flex justify-end pt-2">
-              <button type="submit" disabled={changingPassword} className={primaryButton}>
+              <button
+                type="submit"
+                disabled={changingPassword}
+                className={primaryButton}
+              >
                 {changingPassword ? 'Päivitetään...' : 'Päivitä salasana'}
               </button>
             </div>
@@ -241,7 +263,9 @@ export default function ProfileSettingsPage() {
               </div>
               <div>
                 <h3 className="text-xl font-light text-white">Ilmoitukset</h3>
-                <p className="text-sm font-light text-[#9fb0c7]">Valitse, mistä haluat ilmoituksia.</p>
+                <p className="text-sm font-light text-[#9fb0c7]">
+                  Valitse, mistä haluat ilmoituksia.
+                </p>
               </div>
             </div>
             <div className="mt-6 space-y-3">
@@ -251,8 +275,12 @@ export default function ProfileSettingsPage() {
                   className={`${insetPanel} flex items-center justify-between gap-4 p-4 transition hover:border-[#1D90F4]/50`}
                 >
                   <div>
-                    <div className="text-sm font-medium text-white">{toggle.title}</div>
-                    <div className="text-sm font-light text-[#9fb0c7]">{toggle.description}</div>
+                    <div className="text-sm font-medium text-white">
+                      {toggle.title}
+                    </div>
+                    <div className="text-sm font-light text-[#9fb0c7]">
+                      {toggle.description}
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -284,18 +312,28 @@ export default function ProfileSettingsPage() {
                 <FontAwesomeIcon icon={faTriangleExclamation} />
               </div>
               <div>
-                <h3 className="text-xl font-light text-rose-400">Tilin poistaminen</h3>
-                <p className="text-sm font-light text-[#9fb0c7]">Pysyvät toimenpiteet käyttäjätilillesi</p>
+                <h3 className="text-xl font-light text-rose-400">
+                  Tilin poistaminen
+                </h3>
+                <p className="text-sm font-light text-[#9fb0c7]">
+                  Pysyvät toimenpiteet käyttäjätilillesi
+                </p>
               </div>
             </div>
             <div className="mt-6 flex flex-col gap-4 rounded-lg border border-rose-500/20 bg-rose-500/5 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <div className="text-sm font-medium text-white">Poista tili pysyvästi</div>
+                <div className="text-sm font-medium text-white">
+                  Poista tili pysyvästi
+                </div>
                 <div className="text-sm font-light text-[#9fb0c7]">
                   Kaikki tietovisojen tulokset ja suoritustiedot poistetaan.
                 </div>
               </div>
-              <button type="button" onClick={() => setShowDeleteModal(true)} className={`${dangerButton} shrink-0`}>
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(true)}
+                className={`${dangerButton} shrink-0`}
+              >
                 <FontAwesomeIcon icon={faTrashCan} className="text-xs" />
                 <span>Poista tili</span>
               </button>
@@ -317,16 +355,24 @@ export default function ProfileSettingsPage() {
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-500/15 text-rose-400">
                 <FontAwesomeIcon icon={faTriangleExclamation} />
               </div>
-              <h3 id="delete-modal-title" className="text-xl font-light text-white">
+              <h3
+                id="delete-modal-title"
+                className="text-xl font-light text-white"
+              >
                 Haluatko varmasti poistaa tilisi?
               </h3>
             </div>
             <p className="mt-4 text-sm font-light leading-relaxed text-[#c3cddb]">
-              Tätä toimintoa ei voi peruuttaa. Kaikki oppimistietosi ja tietovisasuorituksesi poistetaan lopullisesti.
+              Tätä toimintoa ei voi peruuttaa. Kaikki oppimistietosi ja
+              tietovisasuorituksesi poistetaan lopullisesti.
             </p>
             <div className="mt-5 space-y-2">
-              <label htmlFor="delete-confirm" className="block text-sm text-[#9fb0c7]">
-                Kirjoita <strong className="text-white">POISTA</strong> vahvistaaksesi poiston:
+              <label
+                htmlFor="delete-confirm"
+                className="block text-sm text-[#9fb0c7]"
+              >
+                Kirjoita <strong className="text-white">POISTA</strong>{' '}
+                vahvistaaksesi poiston:
               </label>
               <input
                 id="delete-confirm"
@@ -354,7 +400,9 @@ export default function ProfileSettingsPage() {
               <button
                 type="button"
                 onClick={handleDeleteAccount}
-                disabled={deleting || deleteConfirmText.toLowerCase() !== 'poista'}
+                disabled={
+                  deleting || deleteConfirmText.toLowerCase() !== 'poista'
+                }
                 className={dangerButton}
               >
                 Vahvista poisto

@@ -11,13 +11,23 @@ import {
   faTrash,
 } from '@fortawesome/free-solid-svg-icons'
 import { Toast } from '../../components/Toast'
-import { getDisplayName, updateAuthUser, useAuthUser } from '../../components/authUserStore'
+import {
+  getDisplayName,
+  updateAuthUser,
+  useAuthUser,
+} from '../../components/authUserStore'
 import { getApiErrorMessage } from '../../api/errors'
 import { deleteAvatar, updateUser, uploadAvatar } from '../../client'
 import { summarizeAttempts, useAttemptHistory } from './attemptHistory'
 import ContinueCard from './ContinueCard'
 import { useModalFocus } from './useModalFocus'
-import { AVATAR_ACCEPT, AVATAR_MAX_BYTES, avatarIcons, getAvatarImageUrl, useAvatar } from './avatarStore'
+import {
+  AVATAR_ACCEPT,
+  AVATAR_MAX_BYTES,
+  avatarIcons,
+  getAvatarImageUrl,
+  useAvatar,
+} from './avatarStore'
 import type { AvatarIconName } from './avatarStore'
 import ProfileAvatar from './ProfileAvatar'
 import {
@@ -52,7 +62,10 @@ function formatPracticeTime(totalSeconds: number) {
 export default function ProfileAccountPage() {
   const authUser = useAuthUser()
   const joinedAt = authUser
-    ? new Date(authUser.created_at).toLocaleDateString('fi-FI', { month: 'long', year: 'numeric' })
+    ? new Date(authUser.created_at).toLocaleDateString('fi-FI', {
+        month: 'long',
+        year: 'numeric',
+      })
     : ''
   const [profileSaved, setProfileSaved] = useState(false)
   const avatar = useAvatar()
@@ -61,7 +74,9 @@ export default function ProfileAccountPage() {
   const [showAvatarModal, setShowAvatarModal] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const avatarModalRef = useRef<HTMLDivElement>(null)
-  useModalFocus(avatarModalRef, showAvatarModal, () => setShowAvatarModal(false))
+  useModalFocus(avatarModalRef, showAvatarModal, () =>
+    setShowAvatarModal(false),
+  )
 
   const [savingProfile, setSavingProfile] = useState(false)
   const [profileError, setProfileError] = useState<string | null>(null)
@@ -72,9 +87,21 @@ export default function ProfileAccountPage() {
   const statValue = (value: string) => (historyLoading ? '–' : value)
 
   const statsData = [
-    { icon: faClipboardList, value: statValue(`${summary.completed}`), label: 'Suoritusta' },
-    { icon: faClock, value: statValue(formatPracticeTime(summary.totalSeconds)), label: 'Harjoitteluaikaa' },
-    { icon: faTrophy, value: statValue(`${summary.accuracy}%`), label: 'Tarkkuusaste' },
+    {
+      icon: faClipboardList,
+      value: statValue(`${summary.completed}`),
+      label: 'Suoritusta',
+    },
+    {
+      icon: faClock,
+      value: statValue(formatPracticeTime(summary.totalSeconds)),
+      label: 'Harjoitteluaikaa',
+    },
+    {
+      icon: faTrophy,
+      value: statValue(`${summary.accuracy}%`),
+      label: 'Tarkkuusaste',
+    },
   ]
 
   const handleProfileSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
@@ -101,7 +128,9 @@ export default function ProfileAccountPage() {
     if (result.error) {
       setProfileError(
         getApiErrorMessage(result, {
-          byDetail: { 'Email already exists': 'Sähköpostiosoite on jo käytössä.' },
+          byDetail: {
+            'Email already exists': 'Sähköpostiosoite on jo käytössä.',
+          },
         }),
       )
       return
@@ -147,7 +176,10 @@ export default function ProfileAccountPage() {
     }
 
     setAvatarBusy(true)
-    const result = await uploadAvatar({ path: { user_id: authUser.id }, body: { file } })
+    const result = await uploadAvatar({
+      path: { user_id: authUser.id },
+      body: { file },
+    })
     setAvatarBusy(false)
 
     if (result.error) {
@@ -166,7 +198,8 @@ export default function ProfileAccountPage() {
       ...authUser,
       ...result.data,
       avatar_icon: null,
-      avatar_updated_at: result.data?.avatar_updated_at ?? new Date().toISOString(),
+      avatar_updated_at:
+        result.data.avatar_updated_at ?? new Date().toISOString(),
     }
     updateAuthUser(updatedUser)
     setShowAvatarModal(false)
@@ -194,12 +227,16 @@ export default function ProfileAccountPage() {
       <Toast show={profileSaved} message="Tiedot tallennettu onnistuneesti!" />
 
       {/* avatar and overview */}
-      <section className={`${card} flex flex-col items-center self-start p-8 text-center`}>
+      <section
+        className={`${card} flex flex-col items-center self-start p-8 text-center`}
+      >
         <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-[#2A3548] bg-[#0F1724] text-4xl text-[#38bdf8] shadow-[0_0_35px_rgba(29,144,244,0.25)]">
           <ProfileAvatar />
         </div>
 
-        <h2 className="mt-5 text-xl font-light text-white">{getDisplayName(authUser)}</h2>
+        <h2 className="mt-5 text-xl font-light text-white">
+          {getDisplayName(authUser)}
+        </h2>
         <span className="mt-2 rounded-full border border-[#1D90F4]/30 bg-[#1D90F4]/10 px-3 py-0.5 text-[11px] uppercase tracking-widest text-[#38bdf8]">
           {authUser?.role === 'admin' ? 'Ylläpitäjä' : 'Opiskelija'}
         </span>
@@ -236,7 +273,9 @@ export default function ProfileAccountPage() {
                 <FontAwesomeIcon icon={stat.icon} fixedWidth />
               </div>
               <div>
-                <div className="text-2xl font-light text-white">{stat.value}</div>
+                <div className="text-2xl font-light text-white">
+                  {stat.value}
+                </div>
                 <div className="text-xs text-[#9fb0c7]">{stat.label}</div>
               </div>
             </div>
@@ -253,26 +292,57 @@ export default function ProfileAccountPage() {
           >
             <span className={eyebrow}>Tili</span>
             <h3 className={`mt-1 ${sectionTitle}`}>Henkilötiedot</h3>
-            <p className={sectionIntro}>Nimesi ja sähköpostiosoitteesi näkyvät profiilissasi.</p>
+            <p className={sectionIntro}>
+              Nimesi ja sähköpostiosoitteesi näkyvät profiilissasi.
+            </p>
 
-            <div className={`${insetPanel} mt-6 grid grid-cols-1 gap-5 p-5 sm:grid-cols-2`}>
+            <div
+              className={`${insetPanel} mt-6 grid grid-cols-1 gap-5 p-5 sm:grid-cols-2`}
+            >
               <div className="space-y-2">
                 <label htmlFor="profile-firstName" className={label}>
                   Etunimi
                 </label>
-                <input id="profile-firstName" name="firstName" type="text" autoComplete="given-name" maxLength={100} defaultValue={authUser?.first_name ?? ''} required className={input} />
+                <input
+                  id="profile-firstName"
+                  name="firstName"
+                  type="text"
+                  autoComplete="given-name"
+                  maxLength={100}
+                  defaultValue={authUser?.first_name ?? ''}
+                  required
+                  className={input}
+                />
               </div>
               <div className="space-y-2">
                 <label htmlFor="profile-lastName" className={label}>
                   Sukunimi
                 </label>
-                <input id="profile-lastName" name="lastName" type="text" autoComplete="family-name" maxLength={100} defaultValue={authUser?.last_name ?? ''} required className={input} />
+                <input
+                  id="profile-lastName"
+                  name="lastName"
+                  type="text"
+                  autoComplete="family-name"
+                  maxLength={100}
+                  defaultValue={authUser?.last_name ?? ''}
+                  required
+                  className={input}
+                />
               </div>
               <div className="space-y-2 sm:col-span-2">
                 <label htmlFor="profile-email" className={label}>
                   Sähköpostiosoite
                 </label>
-                <input id="profile-email" name="email" type="email" autoComplete="email" maxLength={320} defaultValue={authUser?.email ?? ''} required className={input} />
+                <input
+                  id="profile-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={320}
+                  defaultValue={authUser?.email ?? ''}
+                  required
+                  className={input}
+                />
               </div>
             </div>
 
@@ -283,7 +353,11 @@ export default function ProfileAccountPage() {
             )}
 
             <div className="mt-6 flex justify-end">
-              <button type="submit" disabled={savingProfile} className={primaryButton}>
+              <button
+                type="submit"
+                disabled={savingProfile}
+                className={primaryButton}
+              >
                 {savingProfile ? 'Tallennetaan...' : 'Tallenna henkilötiedot'}
               </button>
             </div>
@@ -303,7 +377,10 @@ export default function ProfileAccountPage() {
             <div className="flex items-start justify-between">
               <div>
                 <span className={eyebrow}>Profiilikuva</span>
-                <h3 id="avatar-modal-title" className="mt-1 text-2xl font-light text-white">
+                <h3
+                  id="avatar-modal-title"
+                  className="mt-1 text-2xl font-light text-white"
+                >
                   Valitse kuvake
                 </h3>
               </div>
@@ -324,14 +401,19 @@ export default function ProfileAccountPage() {
                   type="button"
                   onClick={() => void handleIconSelect(name)}
                   aria-label={iconLabels[name]}
-                  aria-pressed={avatar.kind === 'icon' && avatar.icon === avatarIcons[name]}
+                  aria-pressed={
+                    avatar.kind === 'icon' && avatar.icon === avatarIcons[name]
+                  }
                   className={`flex h-16 w-16 items-center justify-center rounded-full border-2 transition cursor-pointer ${
                     avatar.kind === 'icon' && avatar.icon === avatarIcons[name]
                       ? 'border-[#1D90F4] bg-[#1D90F4]/15 text-[#38bdf8] shadow-[0_0_20px_rgba(29,144,244,0.35)]'
                       : 'border-[#2A3548] bg-[#182130] text-[#c3cddb] hover:border-[#1D90F4]/60'
                   }`}
                 >
-                  <FontAwesomeIcon icon={avatarIcons[name]} className="text-xl" />
+                  <FontAwesomeIcon
+                    icon={avatarIcons[name]}
+                    className="text-xl"
+                  />
                 </button>
               ))}
               {uploadedImageUrl && (
@@ -346,7 +428,11 @@ export default function ProfileAccountPage() {
                       : 'border-[#2A3548] hover:border-[#1D90F4]/60'
                   }`}
                 >
-                  <img src={uploadedImageUrl} alt="" className="h-full w-full object-cover" />
+                  <img
+                    src={uploadedImageUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
                 </button>
               )}
             </div>
@@ -365,9 +451,17 @@ export default function ProfileAccountPage() {
               className={`${secondaryButton} mt-6 w-full`}
             >
               <FontAwesomeIcon icon={faUpload} />
-              <span>{avatarBusy ? 'Tallennetaan…' : uploadedImageUrl ? 'Vaihda oma kuva' : 'Lataa oma kuva'}</span>
+              <span>
+                {avatarBusy
+                  ? 'Tallennetaan…'
+                  : uploadedImageUrl
+                    ? 'Vaihda oma kuva'
+                    : 'Lataa oma kuva'}
+              </span>
             </button>
-            <p className="mt-2 text-center text-xs text-[#718096]">PNG, JPEG tai WebP, enintään 2 Mt</p>
+            <p className="mt-2 text-center text-xs text-[#718096]">
+              PNG, JPEG tai WebP, enintään 2 Mt
+            </p>
             {uploadedImageUrl && (
               <button
                 type="button"
@@ -380,7 +474,10 @@ export default function ProfileAccountPage() {
               </button>
             )}
             {avatarError && (
-              <p role="alert" className="mt-3 text-center text-sm text-rose-300">
+              <p
+                role="alert"
+                className="mt-3 text-center text-sm text-rose-300"
+              >
                 {avatarError}
               </p>
             )}

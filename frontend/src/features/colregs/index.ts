@@ -1,1 +1,1 @@
-export { default as ColregsPage } from "./ColregsPage";
+export { default as ColregsPage } from './ColregsPage'
