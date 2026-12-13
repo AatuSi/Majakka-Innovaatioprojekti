@@ -14,9 +14,15 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import ToastContainer from '../../components/Toast'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import { getApiErrorMessage } from '../../api/errors'
-import { getAccessToken } from '../../api/config'
-import { listUsers } from '../../client'
+import type { QuizResponse, UserSummary } from '../../client'
+import {
+  attemptAccuracy,
+  average,
+  correctCount,
+  questionCount,
+  useAdminData,
+} from './useAdminData'
+import { useCountUp } from './CountUp'
 
 interface ToastMessage {
   id: number
@@ -24,49 +30,6 @@ interface ToastMessage {
   color: string
   icon: IconDefinition
   duration: number
-}
-
-interface UserRecord {
-  id: string
-  username?: string | null
-  first_name?: string | null
-  last_name?: string | null
-  role?: string | null
-  created_at?: string | null
-}
-
-interface QuizOptionRecord {
-  id: string
-  is_correct: boolean
-}
-
-interface QuizQuestionRecord {
-  id: string
-  options?: QuizOptionRecord[]
-}
-
-interface QuizRecord {
-  id: string
-  name?: string | null
-  created_at?: string | null
-  questions?: QuizQuestionRecord[]
-}
-
-interface QuizResponseRecord {
-  id: string
-  question_id: string
-  selected_option_id: string
-}
-
-interface QuizAttemptRecord {
-  id: string
-  user_id?: string | null
-  quiz_id?: string | null
-  score?: number | null
-  max_score?: number | null
-  completed_at?: string | null
-  created_at?: string | null
-  responses?: QuizResponseRecord[]
 }
 
 interface ActivityEventItem {
@@ -109,35 +72,6 @@ const formatRoleLabel = (role?: string | null): string => {
   return 'Opiskelija'
 }
 
-function useQuickCountUp(endValue: number, duration: number = 700, startPercentage: number = 0.8) {
-  const [count, setCount] = useState(endValue * startPercentage)
-
-  useEffect(() => {
-    const startValue = endValue * startPercentage
-    let startTime: number | null = null
-    let animationFrameId: number
-
-    const updateCount = (timestamp: number) => {
-      if (!startTime) startTime = timestamp
-      const progress = Math.min((timestamp - startTime) / duration, 1)
-
-      const easeOutQuad = 1 - (1 - progress) * (1 - progress)
-      const current = startValue + (endValue - startValue) * easeOutQuad
-      setCount(current)
-
-      if (progress < 1) {
-        animationFrameId = requestAnimationFrame(updateCount)
-      }
-    }
-
-    animationFrameId = requestAnimationFrame(updateCount)
-
-    return () => cancelAnimationFrame(animationFrameId)
-  }, [endValue, duration, startPercentage])
-
-  return count
-}
-
 function AnimatedStatCard({
   stat,
   isLoading,
@@ -152,7 +86,7 @@ function AnimatedStatCard({
   }
   isLoading: boolean
 }) {
-  const animatedValue = useQuickCountUp(stat.rawValue, 700, 0.3)
+  const animatedValue = useCountUp(stat.rawValue)
 
   const formattedValue = isLoading
     ? '...'
@@ -197,18 +131,6 @@ export default function AdminPage() {
 
   const mouseRatioRef = useRef<number>(0.5)
 
-  const [dbMetrics, setDbMetrics] = useState({
-    totalUsers: 0,
-    totalQuizAttempts: 0,
-    avgAccuracy: 0,
-    totalQuizzes: 0,
-  })
-  const [usersRawData, setUsersRawData] = useState<UserRecord[]>([])
-  const [quizzesRawData, setQuizzesRawData] = useState<QuizRecord[]>([])
-  const [attemptsRawData, setAttemptsRawData] = useState<QuizAttemptRecord[]>([])
-  const [optionsCorrectnessMap, setOptionsCorrectnessMap] = useState<Record<string, boolean>>({})
-  const [isInitialLoading, setIsInitialLoading] = useState(true)
-  const [isRefreshing, setIsRefreshing] = useState(false)
 
   const [toasts, setToasts] = useState<ToastMessage[]>([])
 
@@ -232,212 +154,50 @@ export default function AdminPage() {
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }
 
-  const fetchDashboardData = useCallback(
-    async (options?: { manual?: boolean; isMounted?: () => boolean }) => {
-      const checkMounted = options?.isMounted ?? (() => true)
-      if (options?.manual) {
-        setIsRefreshing(true)
-      }
+  const {
+    users: usersRawData,
+    quizzes: quizzesRawData,
+    attempts: attemptsRawData,
+    isInitialLoading,
+    isRefreshing,
+    refresh,
+  } = useAdminData({ onError: addToast })
 
-      const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
-      const token = getAccessToken()
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      }
+  const dbMetrics = useMemo(() => {
+    const questionCountByQuizId = new Map(
+      quizzesRawData.map((quiz) => [quiz.id, questionCount(quiz)]),
+    )
+    const accuracies = attemptsRawData
+      .map((attempt) =>
+        attemptAccuracy(attempt, questionCountByQuizId.get(attempt.quiz_id) ?? 0),
+      )
+      .filter((value): value is number => value !== null)
 
-      const enrichQuizzes = async (rawQuizzes: QuizRecord[]): Promise<QuizRecord[]> => {
-        return Promise.all(
-          rawQuizzes.map(async (quiz) => {
-            const hasOptions =
-              Array.isArray(quiz.questions) &&
-              quiz.questions.every((q) => Array.isArray(q.options))
-            if (hasOptions) return quiz
-
-            try {
-              const res = await fetch(`${baseUrl}/quizzes/${quiz.id}`, { headers })
-              if (res.ok) {
-                const detail = (await res.json()) as QuizRecord
-                return { ...quiz, ...detail }
-              }
-            } catch {
-            }
-            return quiz
-          })
-        )
-      }
-
-      const enrichAttempts = async (
-        rawAttempts: QuizAttemptRecord[]
-      ): Promise<QuizAttemptRecord[]> => {
-        return Promise.all(
-          rawAttempts.map(async (attempt) => {
-            if (Array.isArray(attempt.responses)) return attempt
-            try {
-              const res = await fetch(`${baseUrl}/quiz-attempts/${attempt.id}/responses`, {
-                headers,
-              })
-              if (res.ok) {
-                const responses = (await res.json()) as QuizResponseRecord[]
-                return { ...attempt, responses: Array.isArray(responses) ? responses : [] }
-              }
-            } catch {
-            }
-            return { ...attempt, responses: [] }
-          })
-        )
-      }
-
-      try {
-        const [usersResult, quizzesRes, attemptsRes] = await Promise.all([
-          listUsers().catch(() => null),
-          fetch(`${baseUrl}/quizzes`, { headers }).catch(() => null),
-          fetch(`${baseUrl}/quiz-attempts`, { headers }).catch(() => null),
-        ])
-
-        if (!checkMounted()) return
-
-        const usersList = Array.isArray(usersResult?.data)
-          ? (usersResult.data as UserRecord[])
-          : []
-        const rawQuizzesList = quizzesRes?.ok
-          ? ((await quizzesRes.json()) as QuizRecord[])
-          : []
-        const rawAttemptsList = attemptsRes?.ok
-          ? ((await attemptsRes.json()) as QuizAttemptRecord[])
-          : []
-
-        const quizzesList = Array.isArray(rawQuizzesList)
-          ? await enrichQuizzes(rawQuizzesList)
-          : []
-        const attemptsList = Array.isArray(rawAttemptsList)
-          ? await enrichAttempts(rawAttemptsList)
-          : []
-
-        if (!checkMounted()) return
-
-        const quizzesById: Record<string, QuizRecord> = {}
-        const optionsCorrectnessById: Record<string, boolean> = {}
-
-        for (const quiz of quizzesList) {
-          if (quiz.id) quizzesById[quiz.id] = quiz
-          for (const q of quiz.questions ?? []) {
-            for (const opt of q.options ?? []) {
-              if (opt.id) optionsCorrectnessById[opt.id] = Boolean(opt.is_correct)
-            }
-          }
-        }
-
-        const accuracyPercentages: number[] = []
-        for (const attempt of attemptsList) {
-          if (
-            typeof attempt.score === 'number' &&
-            typeof attempt.max_score === 'number' &&
-            attempt.max_score > 0
-          ) {
-            accuracyPercentages.push((attempt.score / attempt.max_score) * 100)
-            continue
-          }
-
-          const responses = Array.isArray(attempt.responses) ? attempt.responses : []
-          const matchedQuiz = attempt.quiz_id ? quizzesById[attempt.quiz_id] : undefined
-          const totalQuestions = Array.isArray(matchedQuiz?.questions)
-            ? matchedQuiz.questions.length
-            : 0
-          const denominator = totalQuestions > 0 ? totalQuestions : responses.length
-
-          if (denominator > 0) {
-            const correctCount = responses.reduce(
-              (acc, r) =>
-                optionsCorrectnessById[r.selected_option_id] === true ? acc + 1 : acc,
-              0
-            )
-            accuracyPercentages.push((correctCount / denominator) * 100)
-          }
-        }
-
-        const avgAccuracy =
-          accuracyPercentages.length > 0
-            ? accuracyPercentages.reduce((sum, val) => sum + val, 0) / accuracyPercentages.length
-            : 0
-
-        setOptionsCorrectnessMap(optionsCorrectnessById)
-        setUsersRawData(usersList)
-        setQuizzesRawData(quizzesList)
-        setAttemptsRawData(attemptsList)
-        setDbMetrics({
-          totalUsers: usersList.length,
-          totalQuizAttempts: attemptsList.length,
-          avgAccuracy,
-          totalQuizzes: quizzesList.length,
-        })
-
-        setIsInitialLoading(false)
-        if (options?.manual) {
-          setIsRefreshing(false)
-        }
-      } catch (err) {
-        if (!checkMounted()) return
-        setIsInitialLoading(false)
-        if (options?.manual) {
-          setIsRefreshing(false)
-        }
-        addToast(getApiErrorMessage(err))
-      }
-    },
-    [addToast]
-  )
-
-  useEffect(() => {
-    let isMounted = true
-    const handler = setTimeout(() => {
-      void fetchDashboardData({ isMounted: () => isMounted })
-    }, 250)
-
-    return () => {
-      isMounted = false
-      clearTimeout(handler)
+    return {
+      totalUsers: usersRawData.length,
+      totalQuizAttempts: attemptsRawData.length,
+      avgAccuracy: average(accuracies) ?? 0,
+      totalQuizzes: quizzesRawData.length,
     }
-  }, [fetchDashboardData])
+  }, [usersRawData, quizzesRawData, attemptsRawData])
 
   const recentEvents = useMemo<ActivityEventItem[]>(() => {
-    const usersById: Record<string, UserRecord> = {}
-    for (const u of usersRawData) {
-      if (u.id) usersById[u.id] = u
-    }
-
-    const quizzesById: Record<string, QuizRecord> = {}
-    for (const q of quizzesRawData) {
-      if (q.id) quizzesById[q.id] = q
-    }
+    const usersById = new Map<string, UserSummary>(usersRawData.map((u) => [u.id, u]))
+    const quizzesById = new Map<string, QuizResponse>(quizzesRawData.map((q) => [q.id, q]))
 
     const events: ActivityEventItem[] = []
 
     for (const attempt of attemptsRawData) {
-      const user = attempt.user_id ? usersById[attempt.user_id] : undefined
-      const quiz = attempt.quiz_id ? quizzesById[attempt.quiz_id] : undefined
+      const user = usersById.get(attempt.user_id)
+      const quiz = quizzesById.get(attempt.quiz_id)
       const actorName =
-        user?.username ||
-        [user?.first_name, user?.last_name].filter(Boolean).join(' ') ||
-        (attempt.user_id ? `Käyttäjä (${attempt.user_id.slice(0, 6)}...)` : 'Tuntematon käyttäjä')
+        user?.username || `Käyttäjä (${attempt.user_id.slice(0, 6)}...)`
       const quizName = quiz?.name || 'Nimetön tietovisa'
 
-      const responses = Array.isArray(attempt.responses) ? attempt.responses : []
-      const qCount = Array.isArray(quiz?.questions) ? quiz.questions.length : 0
-      let scoreBadge: string | undefined
-      if (typeof attempt.score === 'number') {
-        scoreBadge =
-          typeof attempt.max_score === 'number'
-            ? `${attempt.score}/${attempt.max_score}`
-            : `${attempt.score} p`
-      } else if (responses.length > 0 || qCount > 0) {
-        const correct = responses.reduce(
-          (acc, r) => (optionsCorrectnessMap[r.selected_option_id] === true ? acc + 1 : acc),
-          0
-        )
-        const denom = qCount > 0 ? qCount : responses.length
-        scoreBadge = `${correct}/${denom}`
-      }
+      const answered = attempt.responses?.length ?? 0
+      const qCount = questionCount(quiz)
+      const total = qCount > 0 ? qCount : answered
+      const scoreBadge = total > 0 ? `${correctCount(attempt)}/${total}` : undefined
 
       const ts = formatEventTimestamp(attempt.completed_at || attempt.created_at)
       events.push({
@@ -474,7 +234,7 @@ export default function AdminPage() {
 
     for (const quiz of quizzesRawData) {
       const ts = formatEventTimestamp(quiz.created_at)
-      const qCount = Array.isArray(quiz.questions) ? quiz.questions.length : 0
+      const qCount = questionCount(quiz)
       events.push({
         id: `quiz-${quiz.id}`,
         type: 'quiz',
@@ -489,7 +249,7 @@ export default function AdminPage() {
     }
 
     return events.sort((a, b) => b.timestampMs - a.timestampMs).slice(0, 5)
-  }, [attemptsRawData, usersRawData, quizzesRawData, optionsCorrectnessMap])
+  }, [attemptsRawData, usersRawData, quizzesRawData])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -752,7 +512,7 @@ export default function AdminPage() {
 
         <button
           type="button"
-          onClick={() => void fetchDashboardData({ manual: true })}
+          onClick={() => void refresh()}
           disabled={isRefreshing || isInitialLoading}
           className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-[#2A374B] bg-[#182130] px-3.5 py-2 text-xs font-medium text-white transition hover:border-[#1d90f4] disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -900,10 +660,7 @@ export default function AdminPage() {
                       Math.abs(curr.x - svgX) < Math.abs(prev.x - svgX) ? curr : prev,
                     currentData[0]
                   )
-
-                  if (closest) {
-                    setHoveredTimestamp(closest.timestamp)
-                  }
+                  setHoveredTimestamp(closest.timestamp)
                 }}
               >
                 <defs>

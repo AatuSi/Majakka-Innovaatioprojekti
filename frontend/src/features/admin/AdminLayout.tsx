@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState  } from 'react'
+import type {KeyboardEvent} from 'react';
 import { Link, notFound, Outlet, useLocation, useNavigate } from '@tanstack/react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -20,7 +21,9 @@ import {
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import LighthouseMark from '#/components/LighthouseMark'
 import { getAccessToken } from '#/api/config'
+import { getMe } from '#/client'
 import { logoutUser, useAuthUser } from '#/components/authUserStore'
+import { getAvatarImageUrl } from '#/features/profile/avatarStore'
 
 interface PageSearchResult {
   id: string
@@ -30,7 +33,7 @@ interface PageSearchResult {
   icon: IconDefinition
 }
 
-const headerAvatarIcons: Record<string, IconDefinition> = {
+const headerAvatarIcons: Partial<Record<string, IconDefinition>> = {
   user: faUser,
   'graduation-cap': faGraduationCap,
 }
@@ -48,27 +51,22 @@ export default function AdminLayout() {
   const [searchOpen, setSearchOpen] = useState(false)
 
   const searchContainerRef = useRef<HTMLDivElement | null>(null)
-  const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
+  // The stored user can be stale, so refresh the header from the server.
   useEffect(() => {
     setCurrentUser(authUser)
+    if (!authUser) return
 
-    const token = getAccessToken()
-    const userId = authUser?.id
-    if (!token || !userId) return
+    let isMounted = true
 
-    void fetch(`${baseUrl}/users/${userId}`, {
-      headers: { Authorization: `Bearer ${token}` },
+    void getMe().then((result) => {
+      if (isMounted && result.data) setCurrentUser(result.data)
     })
-      .then(async (response) => {
-        if (!response.ok) return
-        const user = await response.json()
-        setCurrentUser((previous) =>
-          previous ? { ...previous, ...user } : user
-        )
-      })
-      .catch(() => {})
-  }, [authUser, baseUrl])
+
+    return () => {
+      isMounted = false
+    }
+  }, [authUser])
 
   useEffect(() => {
     setAvatarImgFailed(false)
@@ -237,11 +235,7 @@ export default function AdminLayout() {
     'Käyttäjä'
 
   const avatarIconName = currentUser?.avatar_icon
-  const avatarUpdatedAt = currentUser?.avatar_updated_at
-  const uploadedAvatarUrl =
-    currentUser?.id && avatarUpdatedAt
-      ? `${baseUrl}/users/${currentUser.id}/avatar?v=${encodeURIComponent(String(avatarUpdatedAt))}`
-      : null
+  const uploadedAvatarUrl = getAvatarImageUrl(currentUser)
 
   const fallbackIcon =
     (avatarIconName && headerAvatarIcons[avatarIconName]) || faUser
